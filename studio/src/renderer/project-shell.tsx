@@ -358,7 +358,7 @@ export function ProjectShell({
   const [browserOpenRequests, setBrowserOpenRequests] = useState<Array<BrowserOpenRequest & { projectId: string }>>([]);
   const browserPlaced = !!layout && !!areaOf(layout, "browser");
   useEffect(() => { if (browserPlaced && state.project) setBrowserOpenedIn(state.project.id); }, [browserPlaced, state.project?.id]);
-  useEffect(() => window.ohMyGameDesktop?.browser?.onCommand((id, command) => {
+  useEffect(() => window.cometDesktop?.browser?.onCommand((id, command) => {
     if (command === "reveal" && id === state.project?.id) revealPanel("browser");
   }), [state.project?.id]);
   const latestLayout = useRef({ current, offered, layout, homes });
@@ -384,7 +384,7 @@ export function ProjectShell({
     // The Game panel joins once added, then shows on the next render.
     else if (id === "game" && gameAddable && state.project) setGameAddedTo(state.project.id);
   }
-  const browserProjectId = window.ohMyGameDesktop?.browser ? state.project?.id : undefined;
+  const browserProjectId = window.cometDesktop?.browser ? state.project?.id : undefined;
   const openInBrowserPanel = useCallback((url: string): void => {
     if (!browserProjectId) return;
     setBrowserOpenRequests((requests) => [...requests, { projectId: browserProjectId, url }]);
@@ -1158,7 +1158,7 @@ export function ProjectShell({
 
   async function publish(details: PublishDetails): Promise<boolean> {
     if (!project || publishing || agentBusy) return false;
-    const resumeAfterWebSignIn = !window.ohMyGameDesktop && auth.state.status !== "signed-in";
+    const resumeAfterWebSignIn = !window.cometDesktop && auth.state.status !== "signed-in";
     if (resumeAfterWebSignIn) rememberPendingPublish(sessionStorage, project.id, details);
     setPublishing(true);
     dispatch({ type: "notice", message: undefined });
@@ -1298,7 +1298,7 @@ export function ProjectShell({
   useLeaveGuard(leave);
 
   const [exporting, setExporting] = useState<"project" | "web">();
-  const openProjectFile = window.ohMyGameDesktop?.openProjectFile;
+  const openProjectFile = window.cometDesktop?.openProjectFile;
   // The project file from the project menu, or the web build from Publish.
   async function exportFile(kind: "project" | "web"): Promise<void> {
     if (!project || exporting) return;
@@ -1726,7 +1726,7 @@ export function ProjectShell({
   const latestPanels = useRef(plugins.panels);
   latestPanels.current = plugins.panels;
   draftCapture.current = async ({ setupId, request, panel, revision, expires }) => {
-    if (!window.ohMyGameDesktop?.capturePage || Date.now() > expires) return;
+    if (!window.cometDesktop?.capturePage || Date.now() > expires) return;
     const answer = (value: Parameters<typeof answerDraftCapture>[2]) => answerDraftCapture(setupId, request, value).catch(() => {});
     // Answered before the daemon stops waiting, so a slow capture says why rather than nothing.
     const deadline = expires - PANEL_CAPTURE_ANSWER_MARGIN_MS;
@@ -1746,7 +1746,7 @@ export function ProjectShell({
     if (Date.now() > expires || !state.project) return;
     const projectId = state.project.id;
     const answer = (value: Parameters<typeof answerPluginPanelCapture>[2]) => answerPluginPanelCapture(projectId, request, value);
-    if (!window.ohMyGameDesktop?.capturePage)
+    if (!window.cometDesktop?.capturePage)
       return void await answer({ declined: "Panels can only be captured in the desktop app; this window is a browser." }).catch(() => {});
     // The daemon may know of a panel this window hasn't read yet, as one a plugin just installed adds.
     const listed = () => latestPanels.current.find((item) => item.plugin === plugin && item.id === panel);
@@ -2191,8 +2191,8 @@ export function ProjectShell({
         const panel = pluginPanels.get(id);
         return panel ? [createPortal(pluginPanelContent(panel, visible.includes(id)), target.body, id), createPortal(pluginPanelToolbar(panel), target.toolbar, `${id}:toolbar`)] : [];
       }) : null}
-      {project && browserOpenedIn === project.id && window.ohMyGameDesktop?.browser ? createPortal(<ErrorBoundary label={panelTitle("browser")} resetKey={project.id}>
-        <BrowserPanel key={project.id} bridge={window.ohMyGameDesktop.browser} projectId={project.id} visible={visible.includes("browser")} pluginsRevision={capabilitiesRevision} openRequests={browserOpenRequests.filter((request) => request.projectId === project.id)} onOpened={(opened) => setBrowserOpenRequests((requests) => requests.filter((request) => request !== opened))} />
+      {project && browserOpenedIn === project.id && window.cometDesktop?.browser ? createPortal(<ErrorBoundary label={panelTitle("browser")} resetKey={project.id}>
+        <BrowserPanel key={project.id} bridge={window.cometDesktop.browser} projectId={project.id} visible={visible.includes("browser")} pluginsRevision={capabilitiesRevision} openRequests={browserOpenRequests.filter((request) => request.projectId === project.id)} onOpened={(opened) => setBrowserOpenRequests((requests) => requests.filter((request) => request !== opened))} />
       </ErrorBoundary>, nodes.browser.body) : null}
       {project && workspace && workspaceTop ? workspace.render({
         busy: agentBusy, revision: workspaceRevision, ask: requestPrompt, openFile: openWorkspaceFile, top: workspaceTop, panel: nodes.plugin,
@@ -2294,7 +2294,7 @@ function errorMessage(error: unknown): string {
 }
 
 function openExternalLink(url: string): void {
-  const external = window.ohMyGameDesktop?.openExternal;
+  const external = window.cometDesktop?.openExternal;
   if (external) void external(url).catch(() => undefined);
   else window.open(url, "_blank", "noopener,noreferrer");
 }

@@ -5,7 +5,7 @@ import { Circle, LoaderCircle, Square } from "./icons.js";
 import { Button, IconButton, useToast } from "./ui/index.js";
 
 function recordingBridge(): GameRecordingBridge | undefined {
-  return globalThis.window?.ohMyGameDesktop?.webGamePlayer?.recording;
+  return globalThis.window?.cometDesktop?.webGamePlayer?.recording;
 }
 
 function clock(seconds: number): string {

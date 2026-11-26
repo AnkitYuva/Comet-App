@@ -232,13 +232,13 @@ export function CodingWorkspace({
   const [filesRevision, setFilesRevision] = useState(0);
   const [reload, setReload] = useState(0);
   const [agentPlaytestWatch, setAgentPlaytestWatch] = useState<PlaytestWatchState | undefined>(() => (
-    typeof window !== "undefined" && window.ohMyGameDesktop?.agentPlaytests ? { visible: false, activeSessions: 0 } : undefined
+    typeof window !== "undefined" && window.cometDesktop?.agentPlaytests ? { visible: false, activeSessions: 0 } : undefined
   ));
   const [agentPlaytestWatchPending, setAgentPlaytestWatchPending] = useState(false);
   const preview = project?.preview;
   const previewBaseUrl = preview?.status === "ready" ? preview.url : undefined;
   const player = useWebGamePlayer(supportsPreview ? project?.id : undefined, previewBaseUrl, preview?.revision, preview?.pages?.find((page) => page.source === "player")?.path);
-  const nativePreview = typeof window !== "undefined" && window.ohMyGameDesktop?.webGamePlayer?.preview;
+  const nativePreview = typeof window !== "undefined" && window.cometDesktop?.webGamePlayer?.preview;
   const gameClient = nativePreview ? player.client ?? previewClient : previewClient;
   const previewPageUrl = previewBaseUrl ? isolatedPreviewUrl(new URL(previewPath, previewBaseUrl).toString(), "editor", gameClient) : undefined;
   const currentPreviewUrl = previewBaseUrl ? isolatedPreviewUrl(new URL(actualPreviewPath, previewBaseUrl).toString(), "editor", gameClient) : undefined;
@@ -291,7 +291,7 @@ export function CodingWorkspace({
     if (project?.id) saveInputMap(project.id, id);
   };
   // The desktop game draws its own filter, in Preview and Play alike.
-  const setNativeFilter = typeof window !== "undefined" ? window.ohMyGameDesktop?.webGamePlayer?.setFilter : undefined;
+  const setNativeFilter = typeof window !== "undefined" ? window.cometDesktop?.webGamePlayer?.setFilter : undefined;
   const filterJson = filter && JSON.stringify(gameFilter(filter));
   useEffect(() => {
     if (!setNativeFilter || !project?.id || !filterJson) return;
@@ -305,7 +305,7 @@ export function CodingWorkspace({
   }, [project?.id]);
 
   useEffect(() => {
-    const watch = window.ohMyGameDesktop?.agentPlaytests;
+    const watch = window.cometDesktop?.agentPlaytests;
     if (!watch) return;
     let disposed = false;
     const unsubscribe = watch.onState((state) => { if (!disposed) setAgentPlaytestWatch(state); });
@@ -364,7 +364,7 @@ export function CodingWorkspace({
   }
 
   async function toggleAgentPlaytestWatch(): Promise<void> {
-    const watch = window.ohMyGameDesktop?.agentPlaytests;
+    const watch = window.cometDesktop?.agentPlaytests;
     if (!watch || agentPlaytestWatchPending) return;
     setAgentPlaytestWatchPending(true);
     try { setAgentPlaytestWatch(await watch.setVisible(!agentPlaytestWatch?.visible)); }
@@ -964,7 +964,7 @@ export function PreviewView({ project, client, onAskAgent, onOpenFile, onLogs, r
   const runtime = useRuntimeConnection();
   const preview = project?.preview;
   const frame = useRef<HTMLElement | null>(null);
-  const native = typeof window !== "undefined" ? window.ohMyGameDesktop?.webGamePlayer?.preview : undefined;
+  const native = typeof window !== "undefined" ? window.cometDesktop?.webGamePlayer?.preview : undefined;
   const captureTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [started, setStarted] = useState(active && !suspended);
   const [cover, setCover] = useState<string>();
@@ -1007,7 +1007,7 @@ export function PreviewView({ project, client, onAskAgent, onOpenFile, onLogs, r
   function scheduleCoverCapture(element: HTMLElement): void {
     frame.current = element;
     clearTimeout(captureTimer.current);
-    if (!project || !window.ohMyGameDesktop?.capturePage) return;
+    if (!project || !window.cometDesktop?.capturePage) return;
     captureTimer.current = setTimeout(() => {
       if (captureBlocked.current) return;
       void captureProjectCover(project.id, element, native ? () => native.capture(project.id) : undefined).catch(() => {});
@@ -1020,7 +1020,7 @@ export function PreviewView({ project, client, onAskAgent, onOpenFile, onLogs, r
       style={device ? { "--preview-device-width": `${device.width}px`, "--preview-device-ratio": `${device.width} / ${device.height}` } as React.CSSProperties : undefined}>
       {showFrame ? <div className="preview-frame-wrap" hidden={suspended}>
         {native && project ? <DesktopGamePreview
-          bridge={native} refresh={window.ohMyGameDesktop!.webGamePlayer!.refresh} projectId={project.id} url={url!} reload={reload}
+          bridge={native} refresh={window.cometDesktop!.webGamePlayer!.refresh} projectId={project.id} url={url!} reload={reload}
           visible={active && !suspended && !diagnostic && !error && runtime.status === "ready"}
           onReady={scheduleCoverCapture}
         /> : <iframe
@@ -1499,8 +1499,8 @@ function WorkspaceCodeContent({ projectId, revision, openFileRequest, toolbarTar
       setFilesRevision((value) => value + 1);
       onFilesChanged?.();
     }}
-    onOpenExternal={typeof window !== "undefined" && window.ohMyGameDesktop?.openProjectFile
-      ? (path, mode) => window.ohMyGameDesktop!.openProjectFile(projectId, path, mode)
+    onOpenExternal={typeof window !== "undefined" && window.cometDesktop?.openProjectFile
+      ? (path, mode) => window.cometDesktop!.openProjectFile(projectId, path, mode)
       : undefined}
   />;
 }
@@ -1508,7 +1508,7 @@ function WorkspaceCodeContent({ projectId, revision, openFileRequest, toolbarTar
 function FileOpenActions({ path, onOpen }: { path: string; onOpen: (path: string, mode: ProjectFileOpenMode) => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const actions = useRef<HTMLDivElement>(null);
-  const platform = typeof window === "undefined" ? "" : window.ohMyGameDesktop?.platform;
+  const platform = typeof window === "undefined" ? "" : window.cometDesktop?.platform;
   const options = projectEntryOpenOptions(platform, false);
   const opener = useProjectEntryOpener(path, onOpen, () => setOpen(false), () => setOpen(true));
 
@@ -1557,7 +1557,7 @@ function WorkspaceTreeContextMenu({ menu, file, onClose, onOpen, onAction }: {
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: menu.x, y: menu.y });
-  const platform = window.ohMyGameDesktop?.platform;
+  const platform = window.cometDesktop?.platform;
   const options = onOpen && menu.path ? projectEntryOpenOptions(platform, menu.directory) : [];
   const opener = useProjectEntryOpener(menu.path, onOpen, onClose);
 

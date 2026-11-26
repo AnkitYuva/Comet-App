@@ -41,11 +41,11 @@ export function NodeThumbnailPage({
     if (done.current) return;
     done.current = true;
     window.clearTimeout(timer.current);
-    void window.ohMyGameDesktop?.finishNodeThumbnail?.(error === undefined, error);
+    void window.cometDesktop?.finishNodeThumbnail?.(error === undefined, error);
   }
 
   useEffect(() => {
-    const shared = window.ohMyGameDesktop?.nodeThumbnailSnapshot;
+    const shared = window.cometDesktop?.nodeThumbnailSnapshot;
     const runtime = shared
       ? shared().then((snapshot) => snapshot ? { ...snapshot, available: true as const } : getNodeRuntime(projectId))
       : getNodeRuntime(projectId);

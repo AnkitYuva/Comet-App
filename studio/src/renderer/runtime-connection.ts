@@ -21,7 +21,7 @@ export function initializeRuntimeConnection({ followService = true }: { followSe
 }
 
 async function initialize(followService: boolean): Promise<void> {
-  const desktop = window.ohMyGameDesktop;
+  const desktop = window.cometDesktop;
   if (!desktop) return;
   snapshot = {
     status: "ready",

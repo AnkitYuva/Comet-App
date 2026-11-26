@@ -92,7 +92,7 @@ beforeEach(() => {
   Object.values(api).forEach((mock) => mock.mockReset());
   streams.length = 0;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: undefined,
   });
@@ -1326,7 +1326,7 @@ describe("three-step setup with coding agents", () => {
     const openExternal = vi.fn(async () => {
       throw new Error("Failed to open: no application is associated (0x483)");
     });
-    Object.defineProperty(window, "ohMyGameDesktop", {
+    Object.defineProperty(window, "cometDesktop", {
       configurable: true,
       value: { openExternal },
     });

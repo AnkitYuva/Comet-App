@@ -5,8 +5,8 @@ import { t } from "./i18n.js";
 
 /** Opens a link in the person's browser; rejects when the system has no app to open it with. */
 async function openExternalUrl(url: string): Promise<void> {
-  if (window.ohMyGameDesktop?.openExternal) {
-    await window.ohMyGameDesktop.openExternal(url);
+  if (window.cometDesktop?.openExternal) {
+    await window.cometDesktop.openExternal(url);
   } else {
     window.open(url, "_blank", "noopener,noreferrer");
   }

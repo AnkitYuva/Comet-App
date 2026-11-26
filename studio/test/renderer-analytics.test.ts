@@ -118,7 +118,7 @@ it("keeps an off choice in memory if storage fails and does not identify while o
 it("hands the legacy choice to the desktop at startup and uses the saved desktop choice", async () => {
   localStorage.setItem("comet:usage-data", "off");
   const updateUsageData = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-  vi.stubGlobal("ohMyGameDesktop", { updateUsageData });
+  vi.stubGlobal("cometDesktop", { updateUsageData });
 
   const analytics = await loadAnalytics();
   await analytics.initializeUsageData();
@@ -139,7 +139,7 @@ it("uses the desktop preference and applies opt-out in a playtest window", async
   const readUsageData = vi.fn().mockResolvedValue(true);
   const onUsageDataChanged = vi.fn((listener: typeof notify) => { notify = listener; });
   const updateUsageData = vi.fn();
-  vi.stubGlobal("ohMyGameDesktop", { readUsageData, onUsageDataChanged, updateUsageData });
+  vi.stubGlobal("cometDesktop", { readUsageData, onUsageDataChanged, updateUsageData });
 
   const analytics = await loadAnalytics();
   await analytics.initializeUsageData(false);

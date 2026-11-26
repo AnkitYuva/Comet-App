@@ -555,7 +555,7 @@ function FreeCloudAccount({ provider, refreshing, onRefresh }: { provider?: Prov
     <div className="settings-provider-connection">
       <div className="settings-provider-setting-row settings-provider-auth-row">
         <span className="settings-search-field-label">{t("providers.account")}</span>
-        <span className="settings-provider-setting-value" title={auth.state.status === "signed-in" ? auth.state.user.email : undefined}>{auth.state.status === "signed-in" ? auth.state.user.email ?? auth.state.user.name : t("providers.ohMyGameAccount")}</span>
+        <span className="settings-provider-setting-value" title={auth.state.status === "signed-in" ? auth.state.user.email : undefined}>{auth.state.status === "signed-in" ? auth.state.user.email ?? auth.state.user.name : t("providers.cometAccount")}</span>
         {needsSignIn ? <Button onClick={auth.openSignIn}>{t("common.signIn")}</Button> : null}
       </div>
     </div>

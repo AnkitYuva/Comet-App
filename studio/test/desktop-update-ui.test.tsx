@@ -40,7 +40,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   updates.state.mockResolvedValue(failedUpdate);
   updates.onState.mockReturnValue(() => {});
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: { updates },
   });
@@ -52,7 +52,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  Reflect.deleteProperty(window, "ohMyGameDesktop");
+  Reflect.deleteProperty(window, "cometDesktop");
   vi.unstubAllGlobals();
 });
 
@@ -88,7 +88,7 @@ it("shows recovery actions and routes retry to the failed update phase", async (
 });
 
 it("shows bundled notes in browser settings without an update bridge", async () => {
-  Reflect.deleteProperty(window, "ohMyGameDesktop");
+  Reflect.deleteProperty(window, "cometDesktop");
   await act(async () => root.render(
     <SettingsPage section="about" onNavigate={() => {}} onSectionChange={() => {}} />,
   ));

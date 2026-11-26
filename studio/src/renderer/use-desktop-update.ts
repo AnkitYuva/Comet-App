@@ -14,7 +14,7 @@ function publish(state: DesktopUpdateState | null): void {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  const updates = window.ohMyGameDesktop?.updates;
+  const updates = window.cometDesktop?.updates;
   if (updates && !unsubscribe) {
     let disposed = false;
     // An event that arrives before the first query answers is newer than it.

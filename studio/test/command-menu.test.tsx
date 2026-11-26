@@ -17,7 +17,7 @@ let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 const navigate = vi.fn((hash: string) => { window.location.hash = hash; });
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  vi.stubGlobal("ohMyGameDesktop", { platform: "darwin" });
+  vi.stubGlobal("cometDesktop", { platform: "darwin" });
   window.location.hash = "#/projects";
   container = document.createElement("div");
   document.body.append(container);
@@ -69,7 +69,7 @@ it("lists the page's commands, the app's pages and projects, newest first, and t
 });
 
 it("uses Ctrl elsewhere", async () => {
-  vi.stubGlobal("ohMyGameDesktop", { platform: "win32" });
+  vi.stubGlobal("cometDesktop", { platform: "win32" });
   await act(async () => root.render(<CommandMenuHost navigate={navigate} />));
   await press("k");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -147,7 +147,7 @@ it("leaves the page through its guard, from the menu and from ⌘N and ⌘,", as
 
 it("sends the application menu's labels in the app's language", async () => {
   const setLabels = vi.fn(async () => undefined);
-  vi.stubGlobal("ohMyGameDesktop", { platform: "darwin", windowMenu: { setLabels } });
+  vi.stubGlobal("cometDesktop", { platform: "darwin", windowMenu: { setLabels } });
   await i18next.changeLanguage("zh-CN");
   try {
     sendApplicationMenuLabels();
@@ -158,7 +158,7 @@ it("sends the application menu's labels in the app's language", async () => {
 });
 
 it("has no application menu to label in the browser", () => {
-  vi.stubGlobal("ohMyGameDesktop", undefined);
+  vi.stubGlobal("cometDesktop", undefined);
   expect(() => sendApplicationMenuLabels()).not.toThrow();
 });
 

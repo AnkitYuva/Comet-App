@@ -27,7 +27,7 @@ export function applyAppearance(appearance: Appearance, { desktop = true }: { de
   stopWatchingSystemAppearance = undefined;
 
   const root = document.documentElement;
-  if (desktop) void window.ohMyGameDesktop?.setAppearance(appearance).catch(() => undefined);
+  if (desktop) void window.cometDesktop?.setAppearance(appearance).catch(() => undefined);
   const apply = () => { root.dataset.appearance = resolveAppearance(appearance); };
   apply();
 

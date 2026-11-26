@@ -55,7 +55,7 @@ export function ProjectsPage({ projectType = "all", query = "", sort = "updated"
   const dragDepth = useRef(0);
   const importInput = useRef<HTMLInputElement>(null);
   const projectActions = useProjectActions(load);
-  const canImportFolder = !!window.ohMyGameDesktop?.selectProjectDirectory;
+  const canImportFolder = !!window.cometDesktop?.selectProjectDirectory;
 
   async function load(): Promise<void> {
     setPhase("loading");

@@ -464,7 +464,7 @@ describe("in a project", () => {
   });
 
   it("lists an open project past the count without moving the others, and saves before going back", async () => {
-    vi.stubGlobal("ohMyGameDesktop", { platform: "darwin" });
+    vi.stubGlobal("cometDesktop", { platform: "darwin" });
     const back = vi.spyOn(window.history, "back").mockImplementation(() => undefined);
     const recent = Array.from({ length: 8 }, (_, index) => project(`p${index}`, `Project ${index}`, `2026-10-2${index}T00:00:00Z`));
     publishSidebarProjects([]);
@@ -487,10 +487,10 @@ describe("in a project", () => {
 
   it("leads with back and forward where the system draws the title bar, and in the app's own Windows frame", async () => {
     const rail = () => root.render(<ProjectRail projectId="p" onNavigate={onNavigate} onLeave={onLeave} conversations={{ items: [], onOpen, onNew }} />);
-    vi.stubGlobal("ohMyGameDesktop", { platform: "linux" });
+    vi.stubGlobal("cometDesktop", { platform: "linux" });
     await act(async () => rail());
     expect(sidebar().querySelector(".sidebar-titlebar [aria-label='Back']")).not.toBeNull();
-    vi.stubGlobal("ohMyGameDesktop", { platform: "win32", windowMenu: { setLabels: vi.fn() }, windowControls: { minimize: vi.fn(), toggleMaximize: vi.fn(), close: vi.fn() } });
+    vi.stubGlobal("cometDesktop", { platform: "win32", windowMenu: { setLabels: vi.fn() }, windowControls: { minimize: vi.fn(), toggleMaximize: vi.fn(), close: vi.fn() } });
     await act(async () => root.unmount());
     root = createRoot(container);
     await act(async () => rail());

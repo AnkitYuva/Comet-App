@@ -27,7 +27,7 @@ function storedUsageDataEnabled(): boolean {
 }
 
 export async function initializeUsageData(mainWindow = true): Promise<void> {
-  const desktop = window.ohMyGameDesktop;
+  const desktop = window.cometDesktop;
   if (!desktop) return;
   try {
     if (mainWindow && desktop.updateUsageData) {
@@ -48,7 +48,7 @@ export async function initializeUsageData(mainWindow = true): Promise<void> {
 }
 
 export async function setUsageDataEnabled(value: boolean): Promise<void> {
-  const update = window.ohMyGameDesktop?.updateUsageData;
+  const update = window.cometDesktop?.updateUsageData;
   applyUsageDataEnabled(update ? await update(value, false) : value);
 }
 

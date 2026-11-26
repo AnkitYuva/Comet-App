@@ -62,7 +62,7 @@ export function setGeneralPreference<K extends keyof GeneralPreferences>(key: K,
 
 /** Tells the desktop app whether to update by itself; it asks again each launch. */
 export function applyAutoUpdate(enabled = readGeneralPreferences().autoUpdate): void {
-  void window.ohMyGameDesktop?.updates?.setAutomatic?.(enabled).catch(() => undefined);
+  void window.cometDesktop?.updates?.setAutomatic?.(enabled).catch(() => undefined);
 }
 
 /** Whether a key press in a message box sends the message. */

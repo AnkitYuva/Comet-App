@@ -98,7 +98,7 @@ export function PluginSettingsActions({
     }
   }
   async function open(url: string) {
-    if (window.ohMyGameDesktop) await window.ohMyGameDesktop.openExternal(url);
+    if (window.cometDesktop) await window.cometDesktop.openExternal(url);
     else window.open(url, "_blank", "noopener,noreferrer");
   }
   async function copy(text: string) {

@@ -260,7 +260,7 @@ export function SourceEmbed({ item, embed }: { item: LibrarySourceItem; embed: s
     setState("loading");
     setError(undefined);
     try {
-      await window.ohMyGameDesktop?.allowLibraryEmbed?.(embed);
+      await window.cometDesktop?.allowLibraryEmbed?.(embed);
       setState("shown");
     } catch (cause) {
       setError(errorMessage(cause));

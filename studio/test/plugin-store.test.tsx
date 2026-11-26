@@ -103,8 +103,8 @@ const type = (input: HTMLInputElement, value: string) => {
 
 it("offers background running without changing it until the person enables it, and retains errors for retry", async () => {
   const bridge = { get: vi.fn(async () => false), set: vi.fn(async (_value: boolean) => true) };
-  const previous = window.ohMyGameDesktop;
-  window.ohMyGameDesktop = { ...previous, backgroundRunning: bridge } as NonNullable<typeof previous>;
+  const previous = window.cometDesktop;
+  window.cometDesktop = { ...previous, backgroundRunning: bridge } as NonNullable<typeof previous>;
   try {
     await act(async () => root.render(<SessionBackgroundPrompt />));
     expect(bridge.set).not.toHaveBeenCalled();
@@ -118,24 +118,24 @@ it("offers background running without changing it until the person enables it, a
     await act(async () => button("Not now").click());
     expect(bridge.set).toHaveBeenCalledTimes(2);
     expect(host.textContent).toBe("");
-  } finally { window.ohMyGameDesktop = previous; }
+  } finally { window.cometDesktop = previous; }
 });
 
 it("does not prompt when background running is enabled or unavailable", async () => {
-  const previous = window.ohMyGameDesktop;
+  const previous = window.cometDesktop;
   try {
-    window.ohMyGameDesktop = undefined;
+    window.cometDesktop = undefined;
     await act(async () => root.render(<SessionBackgroundPrompt />));
     expect(host.textContent).toBe("");
-    window.ohMyGameDesktop = { ...previous, backgroundRunning: { get: async () => true, set: vi.fn() } } as NonNullable<typeof previous>;
+    window.cometDesktop = { ...previous, backgroundRunning: { get: async () => true, set: vi.fn() } } as NonNullable<typeof previous>;
     await act(async () => root.render(<SessionBackgroundPrompt key="enabled" />));
     expect(host.textContent).toBe("");
-  } finally { window.ohMyGameDesktop = previous; }
+  } finally { window.cometDesktop = previous; }
 });
 
 it("keeps the background offer in the enabled session plugin's management section", async () => {
-  const previous = window.ohMyGameDesktop;
-  window.ohMyGameDesktop = { ...previous, backgroundRunning: { get: async () => false, set: vi.fn() } } as NonNullable<typeof previous>;
+  const previous = window.cometDesktop;
+  window.cometDesktop = { ...previous, backgroundRunning: { get: async () => false, set: vi.fn() } } as NonNullable<typeof previous>;
   const plugin = row("1.0.0", { everyProject: true, capabilities: ["sessions"], grants: { enabled: true, allowed: ["sessions"] } });
   const render = async (overrides: Partial<StorePlugin> = {}, safeMode = false) => {
     const group = groupStorePlugins([{ ...plugin, ...overrides }])[0]!;
@@ -150,7 +150,7 @@ it("keeps the background offer in the enabled session plugin's management sectio
     }
     await render({}, true);
     expect(host.querySelector(".plugin-background-prompt")).toBeNull();
-  } finally { window.ohMyGameDesktop = previous; }
+  } finally { window.cometDesktop = previous; }
 });
 
 it("groups the store's rows by plugin, newest version first", () => {

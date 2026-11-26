@@ -382,7 +382,7 @@ export function AppSidebar({ active, onNavigate }: { active?: SidebarActive; onN
   const shown = shownProjects(projects, visible);
   const reorder = useProjectReorder(shown);
   const history = useHistoryState();
-  const mac = window.ohMyGameDesktop?.platform === "darwin";
+  const mac = window.cometDesktop?.platform === "darwin";
   // The Windows frame always shows them, disabled when there is nowhere to go,
   // so the top row keeps its shape from the first launch on.
   const showWindowsHistory = hasWindowsWindowControls();
@@ -809,7 +809,7 @@ function AccountMenu({ active, avatarSize, onNavigate }: { active: boolean; avat
 // release downloads, and it is gone otherwise. A failure leads to About, which says why.
 function UpdatePill() {
   const status = useDesktopUpdate()?.status;
-  const updates = window.ohMyGameDesktop?.updates;
+  const updates = window.cometDesktop?.updates;
   if (!status || !updates) return null;
   if (status.type === "downloading") {
     return (

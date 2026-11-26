@@ -25,7 +25,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  Reflect.deleteProperty(window, "ohMyGameDesktop");
+  Reflect.deleteProperty(window, "cometDesktop");
   vi.unstubAllGlobals();
 });
 
@@ -90,7 +90,7 @@ it("tests manual drafts without saving and reopens with the saved mode selected"
     noProxy: "",
   };
   const restartApp = vi.fn(async () => {});
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: { restartApp },
   });

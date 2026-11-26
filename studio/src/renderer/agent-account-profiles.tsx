@@ -139,7 +139,7 @@ export function AgentAccountProfiles({
         setProfiles(await listAccountProfiles(runtime));
         await onChanged();
       });
-    const browse = window.ohMyGameDesktop?.browseAccountDirectory;
+    const browse = window.cometDesktop?.browseAccountDirectory;
     const directoryItems: MenuEntry[] = [
       ...(browse
         ? [

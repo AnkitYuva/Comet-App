@@ -48,13 +48,13 @@ it("notifies when the project that finished is not on screen, even with the wind
 });
 
 it("leaves desktop system notifications to the main process", async () => {
-  const original = window.ohMyGameDesktop;
-  window.ohMyGameDesktop = { notifications: {} } as typeof original;
+  const original = window.cometDesktop;
+  window.cometDesktop = { notifications: {} } as typeof original;
   try {
     window.location.hash = "#/";
     await finish();
     expect(shown).toEqual([]);
   } finally {
-    window.ohMyGameDesktop = original;
+    window.cometDesktop = original;
   }
 });

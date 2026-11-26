@@ -37,7 +37,7 @@ const nativePastes = new WeakSet<HTMLElement>();
 const IMAGE_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
 
 export function pasteNativeFiles(event: KeyboardEvent<HTMLElement>, onFiles: (files: TransferredFile[]) => void, onError?: (error: Error) => void): void {
-  const clipboard = window.ohMyGameDesktop?.clipboard;
+  const clipboard = window.cometDesktop?.clipboard;
   if (!clipboard || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || (!event.metaKey && !event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "v") return;
   event.preventDefault();
   const target = event.target as HTMLElement;

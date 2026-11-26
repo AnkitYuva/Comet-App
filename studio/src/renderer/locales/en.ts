@@ -597,7 +597,7 @@ const en = {
       deviceCode: "Enter the code in your browser.",
       complete: "Complete authentication in your browser.",
     },
-    ohMyGameAccount: "Comet account",
+    cometAccount: "Comet account",
     apiBalance: "API balance · {{model}}",
   },
   openAIImages: {

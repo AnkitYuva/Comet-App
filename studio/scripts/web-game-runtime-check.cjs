@@ -92,8 +92,8 @@ app.whenReady().then(async () => {
     assert.ok(native, 'Native game WebContents exists');
     const frame = () => native.mainFrame.frames.find(frame => frame.url.startsWith(proxy.url));
     assert.deepEqual(await frame().executeJavaScript('readSave()'), { localStorage: '64', indexedDB: 64 }, 'Existing iframe saves are retained');
-    assert.equal(await frame().executeJavaScript('typeof window.ohMyGameDesktop'), 'undefined');
-    assert.equal(await native.executeJavaScript('typeof window.ohMyGameDesktop'), 'undefined');
+    assert.equal(await frame().executeJavaScript('typeof window.cometDesktop'), 'undefined');
+    assert.equal(await native.executeJavaScript('typeof window.cometDesktop'), 'undefined');
     const identity = await frame().executeJavaScript('game.id');
     games.layout('game', 'mount', { ...layout, bounds: { ...layout.bounds, width: 667, height: 375 } });
     await eventually(async () => await frame().executeJavaScript('innerWidth === 667 && innerHeight === 375'));

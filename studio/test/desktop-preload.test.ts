@@ -62,7 +62,7 @@ describe("desktop preload", () => {
     preload.run();
 
     expect(preload.sendSync).toHaveBeenCalledWith("comet:desktop-runtime");
-    const desktop = preload.exposed.get("ohMyGameDesktop") as {
+    const desktop = preload.exposed.get("cometDesktop") as {
       runtime: { daemonUrl: string; token: string };
     };
     expect(desktop.runtime).toEqual({
@@ -90,7 +90,7 @@ describe("desktop preload", () => {
     });
 
     preload.run();
-    const desktop = preload.exposed.get("ohMyGameDesktop") as {
+    const desktop = preload.exposed.get("cometDesktop") as {
       windowMenu: {
         setLabels(labels: Record<string, string>): unknown;
       };
@@ -107,7 +107,7 @@ describe("desktop preload", () => {
     });
 
     preload.run();
-    const desktop = preload.exposed.get("ohMyGameDesktop") as {
+    const desktop = preload.exposed.get("cometDesktop") as {
       windowControls: {
         minimize(): unknown;
         toggleMaximize(): unknown;
@@ -135,7 +135,7 @@ describe("desktop preload", () => {
 
     preload.run();
 
-    expect(preload.exposed.get("ohMyGameDesktop")).not.toHaveProperty("windowControls");
+    expect(preload.exposed.get("cometDesktop")).not.toHaveProperty("windowControls");
   });
 
   it("exposes nothing to embedded frames", () => {
@@ -153,7 +153,7 @@ it("exposes background settings only on supported desktop platforms", () => {
   for (const platform of ["darwin", "win32", "linux"] as const) {
     const preload = runPreload({ runtime: { url: "http://localhost", token: "test" }, platform });
     preload.run();
-    const api = preload.exposed.get("ohMyGameDesktop") as { backgroundRunning?: { get(): unknown; set(enabled: boolean): unknown } };
+    const api = preload.exposed.get("cometDesktop") as { backgroundRunning?: { get(): unknown; set(enabled: boolean): unknown } };
     if (platform === "linux") expect(api.backgroundRunning).toBeUndefined();
     else {
       api.backgroundRunning!.get();

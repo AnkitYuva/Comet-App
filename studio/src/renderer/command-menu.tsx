@@ -89,7 +89,7 @@ export function leave(go: () => void): void {
 }
 
 export function isMac(): boolean {
-  const platform = window.ohMyGameDesktop?.platform;
+  const platform = window.cometDesktop?.platform;
   return platform ? platform === "darwin" : /Mac/.test(navigator.platform);
 }
 

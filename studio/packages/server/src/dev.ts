@@ -228,7 +228,7 @@ globalThis.__COMET_RULES_TESTS__ = { tests: [] };
 let current;
 process.on("unhandledRejection", (error) => parentPort.postMessage({ stray: current, error: String(error && error.message || error) }));
 import(workerData.url).then(async () => {
-  for (const { name, run } of globalThis.__OHMYGAME_RULES_TESTS__.tests) {
+  for (const { name, run } of globalThis.__COMET_RULES_TESTS__.tests) {
     current = name;
     parentPort.postMessage({ start: name });
     const started = Date.now();

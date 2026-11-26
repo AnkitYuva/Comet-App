@@ -4,12 +4,12 @@ import { t } from "./i18n.js";
 
 /** Windows draws no title bar of its own here: the app lays the window's controls over its content. */
 export function hasWindowsWindowControls(): boolean {
-  return window.ohMyGameDesktop?.platform === "win32" && !!window.ohMyGameDesktop.windowControls;
+  return window.cometDesktop?.platform === "win32" && !!window.cometDesktop.windowControls;
 }
 
 /** Puts the application menu in the app's language. A language change reloads the page, which sends it again. */
 export function sendApplicationMenuLabels(): void {
-  void window.ohMyGameDesktop?.windowMenu?.setLabels(t("windowMenu", { returnObjects: true })).catch(() => undefined);
+  void window.cometDesktop?.windowMenu?.setLabels(t("windowMenu", { returnObjects: true })).catch(() => undefined);
 }
 
 // A native modal makes everything outside it inert, including the window buttons.
@@ -30,7 +30,7 @@ export function DesktopWindowFrame({ children }: { children: ReactNode }) {
 // The window's controls, over the content's top right corner. The page's own
 // rows stay in place and start at the window's top; the controls take no space.
 function DesktopWindowControls({ modal }: { modal: HTMLDialogElement | null }) {
-  const controls = window.ohMyGameDesktop!.windowControls!;
+  const controls = window.cometDesktop!.windowControls!;
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {

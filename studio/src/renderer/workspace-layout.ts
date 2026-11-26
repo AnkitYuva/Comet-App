@@ -50,7 +50,7 @@ export function panelsOf(project: Pick<ProjectState, "type"> & Parameters<typeof
 
 /** The Browser panel shows pages in native views, which only the desktop app has. */
 function browserAvailable(): boolean {
-  return typeof window !== "undefined" && !!window.ohMyGameDesktop?.browser;
+  return typeof window !== "undefined" && !!window.cometDesktop?.browser;
 }
 
 /** Panels every project offers but none opens until the person does, from a + menu or the agent. */

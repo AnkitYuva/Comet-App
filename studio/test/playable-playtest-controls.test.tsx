@@ -305,7 +305,7 @@ describe("Playtest that cannot start", () => {
 
   it("asks to open a story made before web stories in the editor, which upgrades it", async () => {
     const showPlaytestEditor = vi.fn(async () => {});
-    vi.stubGlobal("ohMyGameDesktop", { showPlaytestEditor });
+    vi.stubGlobal("cometDesktop", { showPlaytestEditor });
     getNodeRuntime.mockResolvedValue({ available: true, definition });
     await act(async () => root.render(<PlaytestPage projectId="p" />));
     expect(player).not.toHaveBeenCalled();
@@ -316,7 +316,7 @@ describe("Playtest that cannot start", () => {
 
   it("says to add a Scene and brings the editor forward instead of starting a story with none", async () => {
     const showPlaytestEditor = vi.fn(async () => {});
-    vi.stubGlobal("ohMyGameDesktop", { showPlaytestEditor });
+    vi.stubGlobal("cometDesktop", { showPlaytestEditor });
     getNodeRuntime.mockResolvedValue({ available: true, definition: empty, web: true });
     await act(async () => root.render(<PlaytestPage projectId="p" />));
     expect(player).not.toHaveBeenCalled();
@@ -452,7 +452,7 @@ describe("Playtest that cannot start", () => {
   });
 
   it("offers only to close the window for a project that no longer exists", async () => {
-    vi.stubGlobal("ohMyGameDesktop", { showPlaytestEditor: vi.fn() });
+    vi.stubGlobal("cometDesktop", { showPlaytestEditor: vi.fn() });
     getNodeRuntime.mockRejectedValue(new ApiError("Project not found", 404));
     await act(async () => root.render(<PlaytestPage projectId="p" />));
     expect(text()).toContain("This project is no longer available");

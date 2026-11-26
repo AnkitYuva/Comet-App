@@ -53,8 +53,8 @@ export const GENERATION_TOOL_NAMES: ReadonlySet<string> = new Set([...Object.val
 const PI_BUILTIN_TOOL_NAMES = new Set(["read", "write", "edit", "bash", "grep", "find", "ls", "web_fetch", "web_search", "update_plan", "questionnaire", "install_plugin", "generate_canvas_media"]);
 
 export function activePiToolNames(enabledTools: readonly ToolId[], registeredToolNames: readonly string[] = [], webSearchEnabled = true): string[] {
-  const ohMyGameToolNames = new Set(Object.values(PI_TOOL_NAMES));
-  const extensionTools = registeredToolNames.filter((name) => !ohMyGameToolNames.has(name) && !PI_BUILTIN_TOOL_NAMES.has(name));
+  const piToolNames = new Set(Object.values(PI_TOOL_NAMES));
+  const extensionTools = registeredToolNames.filter((name) => !piToolNames.has(name) && !PI_BUILTIN_TOOL_NAMES.has(name));
   return [...new Set([...extensionTools, "read", "write", "edit", "bash", "web_fetch", ...(webSearchEnabled ? ["web_search"] : []), "questionnaire", "update_plan", "install_plugin", ...enabledTools.map((id) => PI_TOOL_NAMES[id]), ...(enabledTools.length && registeredToolNames.includes("generate_canvas_media") ? ["generate_canvas_media"] : [])])];
 }
 

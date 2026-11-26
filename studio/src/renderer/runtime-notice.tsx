@@ -9,7 +9,7 @@ export function RuntimeNotice() {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
   if (
-    !window.ohMyGameDesktop?.runtimeService ||
+    !window.cometDesktop?.runtimeService ||
     state.status === "ready" ||
     state.status === "stopped"
   )
@@ -20,7 +20,7 @@ export function RuntimeNotice() {
     setPending(true);
     setError(undefined);
     void window
-      .ohMyGameDesktop!.runtimeService!.restart({ safeMode })
+      .cometDesktop!.runtimeService!.restart({ safeMode })
       .catch((cause) =>
         setError(cause instanceof Error ? cause.message : String(cause)),
       )

@@ -15,7 +15,7 @@ const notifications = {
   promptSent: vi.fn(async (): Promise<AgentNotificationPermission> => "allowed"),
   openSettings: vi.fn(async () => undefined),
 };
-Object.assign(window, { ohMyGameDesktop: { platform: "darwin", notifications } });
+Object.assign(window, { cometDesktop: { platform: "darwin", notifications } });
 vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
   useAuth: () => ({ state: { status: "signed-out" }, openSignIn: vi.fn() }),
 }));
@@ -99,7 +99,7 @@ it("loads the desktop background choice and keeps it unchanged when saving fails
     get: vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve; })),
     set: vi.fn(async (_enabled: boolean) => { throw new Error("Tray unavailable"); }),
   };
-  Object.assign(window.ohMyGameDesktop!, { backgroundRunning });
+  Object.assign(window.cometDesktop!, { backgroundRunning });
   const control = () => container.querySelector('[role="switch"][aria-label="Keep running after closing the window"]') as HTMLButtonElement;
   try {
     await act(async () => root.render(<SettingsPage section="general" onNavigate={() => {}} onSectionChange={() => {}} />));
@@ -110,7 +110,7 @@ it("loads the desktop background choice and keeps it unchanged when saving fails
     expect(backgroundRunning.set).toHaveBeenCalledWith(true);
     expect(control().getAttribute("aria-checked")).toBe("false");
     expect(control().closest("section")!.querySelector('[role="alert"]')!.textContent).toContain("Tray unavailable");
-  } finally { delete window.ohMyGameDesktop!.backgroundRunning; }
+  } finally { delete window.cometDesktop!.backgroundRunning; }
 });
 
 it("clears the GPU fallback before offering to restart with hardware acceleration", async () => {
@@ -119,8 +119,8 @@ it("clears the GPU fallback before offering to restart with hardware acceleratio
     set: vi.fn(async (disabled: boolean) => ({ disabled })),
   };
   const restartApp = vi.fn(async () => {});
-  const previous = window.ohMyGameDesktop;
-  window.ohMyGameDesktop = { ...previous!, gpuFallback, restartApp };
+  const previous = window.cometDesktop;
+  window.cometDesktop = { ...previous!, gpuFallback, restartApp };
   const button = (text: string) => [...container.querySelectorAll("button")].find((item) => item.textContent === text)!;
   try {
     await act(async () => root.render(<SettingsPage section="general" onNavigate={() => {}} onSectionChange={() => {}} />));
@@ -131,5 +131,5 @@ it("clears the GPU fallback before offering to restart with hardware acceleratio
     expect(restartApp).not.toHaveBeenCalled();
     await act(async () => button("Restart now").click());
     expect(restartApp).toHaveBeenCalledOnce();
-  } finally { window.ohMyGameDesktop = previous; }
+  } finally { window.cometDesktop = previous; }
 });

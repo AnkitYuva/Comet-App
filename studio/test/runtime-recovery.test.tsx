@@ -28,7 +28,7 @@ function installDesktop() {
     restart: vi.fn(),
     onState: vi.fn((_listener: (state: DesktopRuntimeState) => void) => () => {}),
   };
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: {
       platform: "darwin",
@@ -504,7 +504,7 @@ describe("pane and preview boundaries", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     // The desktop app's openExternal takes only sign-in pages; the game goes through a new window.
     const openExternal = vi.fn(async () => { throw new Error("Invalid OAuth authorization URL"); });
-    Object.assign(window.ohMyGameDesktop!, { openExternal });
+    Object.assign(window.cometDesktop!, { openExternal });
     const project: ProjectState = { id: "routes", name: "Routes", type: "web-game", updatedAt: new Date(0).toISOString(), workspacePath: "/tmp/routes", preview: { status: "ready", url: "http://127.0.0.1:4000" } };
     const props = { project, publishing: false, workspaceRevision: 0, onPublish: async () => false, onClosePublish: () => {}, onRestart: () => {}, onStop: async () => {} };
     await act(async () => root.render(createElement(CodingWorkspace, props)));
@@ -611,7 +611,7 @@ describe("pane and preview boundaries", () => {
         happyDOM: { settings: { disableIframePageLoading: boolean } };
       }
     ).happyDOM.settings.disableIframePageLoading = true;
-    Object.defineProperty(window, "ohMyGameDesktop", {
+    Object.defineProperty(window, "cometDesktop", {
       configurable: true,
       value: undefined,
     });

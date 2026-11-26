@@ -595,7 +595,7 @@ const zhCN: typeof en = {
       deviceCode: "请在浏览器中输入验证码。",
       complete: "请在浏览器中完成认证。",
     },
-    ohMyGameAccount: "Comet 账户",
+    cometAccount: "Comet 账户",
     apiBalance: "API 余额 · {{model}}",
   },
   openAIImages: {

@@ -819,7 +819,7 @@ describe("renderer project API", () => {
 
   it("downloads workspace assets with desktop authorization", async () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
+      cometDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
       setTimeout,
       clearTimeout,
     });
@@ -835,7 +835,7 @@ describe("renderer project API", () => {
 
   it("loads plugin icons through authenticated desktop requests and saves draft revisions", async () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
+      cometDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
     });
     const fetchMock = vi.fn(async () => new Response("icon", { headers: { "content-type": "image/png" } }));
     vi.stubGlobal("fetch", fetchMock);
@@ -850,7 +850,7 @@ describe("renderer project API", () => {
 
   it("loads and stores project covers with desktop authorization", async () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
+      cometDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
       setTimeout,
       clearTimeout,
     });
@@ -874,7 +874,7 @@ describe("renderer project API", () => {
 
   it("marks automatic cover writes and switches cover mode without publishing", async () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
+      cometDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
     });
     const cover = new Blob(["cover"], { type: "image/webp" });
     const fetchMock = vi.fn()
@@ -900,7 +900,7 @@ describe("renderer project API", () => {
 
   it("loads Community game covers through the local runtime", async () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
+      cometDesktop: { runtime: { daemonUrl: "http://127.0.0.1:43210", token: "secret" } },
       setTimeout,
       clearTimeout,
     });
@@ -942,7 +942,7 @@ describe("renderer tools API", () => {
 
 function installWindow(): void {
   vi.stubGlobal("window", {
-    ohMyGameDesktop: undefined,
+    cometDesktop: undefined,
     setTimeout,
     clearTimeout,
   });

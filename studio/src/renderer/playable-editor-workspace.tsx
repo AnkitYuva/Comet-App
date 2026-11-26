@@ -278,7 +278,7 @@ export function PlayableEditorWorkspace({ project, publishing, workspaceRevision
     : undefined;
 
   // A Playtest window asks the editor to open the Node it is showing.
-  useEffect(() => window.ohMyGameDesktop?.onOpenPlayableNode?.((targetProjectId, nodeId) => {
+  useEffect(() => window.cometDesktop?.onOpenPlayableNode?.((targetProjectId, nodeId) => {
     if (targetProjectId !== projectId) return;
     show("story");
     openNode(nodeId);
@@ -402,7 +402,7 @@ export function PlayableEditorWorkspace({ project, publishing, workspaceRevision
   // this effect owns the batch and publishes each completed capture. A new
   // build reads the cache again, including Nodes cancelled before they ran.
   useEffect(() => {
-    const capture = window.ohMyGameDesktop?.captureNodeThumbnail;
+    const capture = window.cometDesktop?.captureNodeThumbnail;
     const batchId = crypto.randomUUID();
     const version = workspaceVersion(projectId);
     let disposed = false;
@@ -420,16 +420,16 @@ export function PlayableEditorWorkspace({ project, publishing, workspaceRevision
       });
       if (!pending.length) return;
       capturing = true;
-      if (window.ohMyGameDesktop?.prepareNodeThumbnails) {
+      if (window.cometDesktop?.prepareNodeThumbnails) {
         const status = await getStoryUpgrade(projectId);
         if (disposed) return;
-        await window.ohMyGameDesktop.prepareNodeThumbnails(projectId, batchId, {
+        await window.cometDesktop.prepareNodeThumbnails(projectId, batchId, {
           definition: builtDefinition,
           version,
           ...(status.web ? { web: true } : {}),
         });
         if (disposed) {
-          await window.ohMyGameDesktop.cancelNodeThumbnails?.(batchId);
+          await window.cometDesktop.cancelNodeThumbnails?.(batchId);
           return;
         }
       }
@@ -449,7 +449,7 @@ export function PlayableEditorWorkspace({ project, publishing, workspaceRevision
     })().catch(() => {});
     return () => {
       disposed = true;
-      if (capturing) void window.ohMyGameDesktop?.cancelNodeThumbnails?.(batchId).catch(() => {});
+      if (capturing) void window.cometDesktop?.cancelNodeThumbnails?.(batchId).catch(() => {});
     };
   }, [projectId, builtDefinition]);
 
@@ -1065,7 +1065,7 @@ export function PlayableEditorWorkspace({ project, publishing, workspaceRevision
     }
     setPlaytesting(true);
     if (request?.action !== "start") clearSelection();
-    const desktop = window.ohMyGameDesktop;
+    const desktop = window.cometDesktop;
     let playtest: Window | null = null;
     let openedBlankWindow = false;
     try {

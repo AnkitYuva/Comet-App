@@ -109,7 +109,7 @@ async function openProject(
   >> & { wrap?: (shell: ReactNode) => ReactNode } = {},
 ) {
   const { wrap = (shell: ReactNode) => shell, ...props } = shellProps;
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: {
       platform: "darwin",
@@ -556,7 +556,7 @@ describe("plugins in the project shell", () => {
     // A window without the desktop app's capture says why, so the agent hears it once every window has.
     await ask(10, "browser");
     await vi.waitFor(() => expect(answers("browser")).toEqual([{ declined: expect.stringMatching(/only be captured in the desktop app/) }]));
-    Object.assign(window.ohMyGameDesktop!, { capturePage: vi.fn() });
+    Object.assign(window.cometDesktop!, { capturePage: vi.fn() });
     // A panel it doesn't list is read again first, as the daemon may know of one it hasn't read yet.
     const listings = () => daemon.requests.filter((item) => item.route.startsWith("/projects/project/plugin-panels")).length;
     const listed = listings();

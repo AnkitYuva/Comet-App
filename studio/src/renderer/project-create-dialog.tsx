@@ -48,7 +48,7 @@ type Plugin = ConversationCapabilities["plugins"][number];
  * that already uses it, or as a path for a new project; undefined if cancelled.
  */
 export async function pickProjectFolder(): Promise<{ owner: ProjectState } | { path: string } | undefined> {
-  const selectDirectory = window.ohMyGameDesktop?.selectProjectDirectory;
+  const selectDirectory = window.cometDesktop?.selectProjectDirectory;
   if (!selectDirectory) throw new Error(t("createDialog.restartForFolders"));
   const selected = await selectDirectory();
   if (!selected) return undefined;

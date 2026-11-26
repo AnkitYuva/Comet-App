@@ -162,7 +162,7 @@ describe("project attention across routes", () => {
     const focus = vi.spyOn(document, "hasFocus").mockReturnValue(true);
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     const markResultRead = vi.fn(async () => undefined);
-    vi.stubGlobal("ohMyGameDesktop", { notifications: { markResultRead } });
+    vi.stubGlobal("cometDesktop", { notifications: { markResultRead } });
     let view = pages[0].view;
     const render = async (selected = "beta", cursor = 100, shown = true) => {
       await act(async () => root.render(<ProjectAttentionProvider>{view}

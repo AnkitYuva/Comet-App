@@ -95,7 +95,7 @@ export function PluginAddDialog({ listed, source, preview, onClose, onAdded }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [versionIssue, setVersionIssue] = useState<"needs-app-update" | "needs-plugin-update">();
-  const desktop = typeof window !== "undefined" ? window.ohMyGameDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.cometDesktop : undefined;
 
   async function run(work: () => Promise<void>): Promise<void> {
     if (busy) return;

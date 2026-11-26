@@ -10,7 +10,7 @@ export const SETTINGS_NAV: Array<{ heading?: string; items: Array<{ section: Set
     { section: "general", label: t("settings.nav.general"), icon: SettingsMinimal },
     { section: "appearance", label: t("settings.nav.appearance"), icon: PaletteIcon },
     // Only the desktop app shows system notifications.
-    ...(typeof window !== "undefined" && window.ohMyGameDesktop?.notifications ? [{ section: "notifications" as const, label: t("settings.nav.notifications"), icon: Bell }] : []),
+    ...(typeof window !== "undefined" && window.cometDesktop?.notifications ? [{ section: "notifications" as const, label: t("settings.nav.notifications"), icon: Bell }] : []),
   ] },
   { heading: t("settings.nav.ai"), items: [
     { section: "agents", label: t("settings.nav.agents"), icon: Cpu },

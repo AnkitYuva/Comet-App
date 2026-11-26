@@ -52,7 +52,7 @@ export const storePluginEnabled = (plugin: StorePlugin) => plugin.grants?.enable
 
 /** A connection can outlive its window only when the person opts in to the desktop preference. */
 export function SessionBackgroundPrompt() {
-  const bridge = window.ohMyGameDesktop?.backgroundRunning;
+  const bridge = window.cometDesktop?.backgroundRunning;
   const [enabled, setEnabled] = useState<boolean>();
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -397,7 +397,7 @@ export function StorePluginDetail({ group, market, updates, onUpdate, onUpdateSo
         </div>
         {plugin.skills.length ? <div className="plugin-tab" role="tabpanel" aria-label={t("plugins.skills")} hidden={tab !== "skills"}>
           <SkillSection pluginId={plugin.id} items={plugin.skills}
-            onBrowse={(skillId) => browse(() => window.ohMyGameDesktop?.revealPluginSkill(plugin.id, skillId))} />
+            onBrowse={(skillId) => browse(() => window.cometDesktop?.revealPluginSkill(plugin.id, skillId))} />
         </div> : null}
         {tabs.some((item) => item.value === "settings") ? <div className="plugin-tab plugin-settings" role="tabpanel" aria-label={t("common.settings")} hidden={tab !== "settings"}>
           {hasToolAccess ? <PluginToolAccess key={plugin.id} id={plugin.id} active={tab === "settings"} /> : null}
@@ -459,10 +459,10 @@ export function StorePluginDetail({ group, market, updates, onUpdate, onUpdateSo
         <div className="plugin-side-actions">
           <Button disabled={!!busy} onClick={() => setLogOpen(true)}>{t("pluginLog.viewLog")}</Button>
         </div>
-        {!plugin.bundled && (personal || window.ohMyGameDesktop) ? <div className="plugin-side-actions">
+        {!plugin.bundled && (personal || window.cometDesktop) ? <div className="plugin-side-actions">
           {personal ? <Button icon={<WandSparkles size={14} />} disabled={!!busy} onClick={() => void openPluginBuilder(plugin.id).catch((cause) => setError(message(cause)))}>{t("plugins.editWithAi")}</Button> : null}
           {personal ? <Button icon={<Upload size={14} />} disabled={!!busy} onClick={() => setExporting(true)}>{t("pluginStore.export")}</Button> : null}
-          {window.ohMyGameDesktop ? <Button icon={<FolderOpen size={14} />} disabled={!!busy} onClick={() => browse(() => window.ohMyGameDesktop?.browsePluginDirectory(plugin.id))}>{t("plugins.openFolder")}</Button> : null}
+          {window.cometDesktop ? <Button icon={<FolderOpen size={14} />} disabled={!!busy} onClick={() => browse(() => window.cometDesktop?.browsePluginDirectory(plugin.id))}>{t("plugins.openFolder")}</Button> : null}
         </div> : null}
       </aside>
     </div>
@@ -719,7 +719,7 @@ export function PluginExportDialog({ plugin, onClose }: { plugin: StorePlugin; o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [exported, setExported] = useState<string>();
-  const desktop = window.ohMyGameDesktop;
+  const desktop = window.cometDesktop;
   const name = plugin.id.slice(plugin.id.indexOf("/") + 1);
   const submit = async () => {
     setBusy(true);

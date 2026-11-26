@@ -105,7 +105,7 @@ export function PlaytestPage({ projectId }: { projectId: string }) {
     setSession((current) => current + 1);
   }
 
-  const desktop = window.ohMyGameDesktop;
+  const desktop = window.cometDesktop;
   // A browser does not bring another tab forward; closing this window returns to the editor there.
   const openEditor = desktop?.showPlaytestEditor
     ? () => void desktop.showPlaytestEditor!(projectId).catch(() => {})

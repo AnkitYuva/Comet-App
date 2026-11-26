@@ -88,11 +88,11 @@ export function NetworkSettingsPanel() {
   }
 
   async function restart() {
-    if (busy || !window.ohMyGameDesktop?.restartApp) return;
+    if (busy || !window.cometDesktop?.restartApp) return;
     setBusy("restart");
     setError(undefined);
     try {
-      await window.ohMyGameDesktop.restartApp();
+      await window.cometDesktop.restartApp();
     } catch (cause) {
       setError(errorMessage(cause));
       setBusy(undefined);
@@ -186,11 +186,11 @@ export function NetworkSettingsPanel() {
               <span className="settings-note-row">
                 <span>
                   {saved ? t("network.savedPrefix") : ""}
-                  {window.ohMyGameDesktop?.restartApp
+                  {window.cometDesktop?.restartApp
                     ? t("network.restartToApply")
-                    : window.ohMyGameDesktop ? t("network.restartAppToApply") : t("network.restartServiceToApply")}
+                    : window.cometDesktop ? t("network.restartAppToApply") : t("network.restartServiceToApply")}
                 </span>
-                {window.ohMyGameDesktop?.restartApp ? (
+                {window.cometDesktop?.restartApp ? (
                   <Button size="sm" disabled={locked} onClick={() => void restart()}>
                     {busy === "restart" ? t("network.restarting") : t("network.restartNow")}
                   </Button>

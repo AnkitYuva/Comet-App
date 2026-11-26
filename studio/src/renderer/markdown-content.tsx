@@ -168,7 +168,7 @@ function WorkspaceFileLink({ href, path, projectId, workspacePath, onOpen, child
     window.clearTimeout(timer.current);
     setPreview(false);
   };
-  const desktop = typeof window !== "undefined" ? window.ohMyGameDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.cometDesktop : undefined;
   const openWith = desktop?.openProjectFile && projectId
     ? (mode: "default" | "reveal") => void desktop.openProjectFile(projectId, path, mode).catch(() => undefined)
     : undefined;

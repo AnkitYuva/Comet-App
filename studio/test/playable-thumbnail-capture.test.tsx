@@ -60,14 +60,14 @@ async function openWorkspace() {
   });
   const cancel = vi.fn(async (batchId: string) => { controllers.get(batchId)?.abort(); });
   const prepare = vi.fn(async (_projectId: string, _batchId: string, _snapshot: unknown) => { await preparation; });
-  Object.defineProperty(window, "ohMyGameDesktop", { configurable: true, value: {
+  Object.defineProperty(window, "cometDesktop", { configurable: true, value: {
     captureNodeThumbnail: capture, cancelNodeThumbnails: cancel, prepareNodeThumbnails: prepare,
   } });
   const container = document.createElement("div"); document.body.appendChild(container);
   const root = createRoot(container);
   dispose = async () => {
     await act(async () => { root.unmount(); for (const job of jobs) job.finish(false); });
-    container.remove(); delete window.ohMyGameDesktop;
+    container.remove(); delete window.cometDesktop;
   };
   const render = (revision: number) => act(async () => root.render(<PlayableEditorWorkspace
     project={{ id: "p", type: "interactive-story" } as ProjectState} publishing={false}

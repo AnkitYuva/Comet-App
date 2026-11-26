@@ -173,7 +173,7 @@ describe("chat link interactions", () => {
     const openProjectFile = vi.fn().mockResolvedValue(undefined);
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
-    vi.stubGlobal("ohMyGameDesktop", { platform: "darwin", openProjectFile });
+    vi.stubGlobal("cometDesktop", { platform: "darwin", openProjectFile });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Blob(["png"], { type: "image/png" }))));
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:hero", revokeObjectURL: () => undefined }));
     const open = vi.fn();

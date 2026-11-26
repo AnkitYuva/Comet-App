@@ -30,7 +30,7 @@ const route = parseAppRoute(window.location.hash);
 const thumbnail = route.page === "thumbnail";
 const mainRoute = !thumbnail && route.page !== "playtest";
 if (!thumbnail) await initializeUsageData(mainRoute);
-if (window.ohMyGameDesktop) initSentry();
+if (window.cometDesktop) initSentry();
 applyAppearance(readAppearance(), { desktop: !thumbnail });
 applyPalette(readPalette());
 applyPluginTheme(readPluginTheme());
@@ -42,7 +42,7 @@ if (mainRoute) {
 }
 await initializeRuntimeConnection({ followService: !thumbnail });
 if (mainRoute) applyAutoUpdate();
-if (window.ohMyGameDesktop?.platform === "darwin") {
+if (window.cometDesktop?.platform === "darwin") {
   document.documentElement.classList.add("desktop-macos");
 }
 const content = (

@@ -23,7 +23,7 @@ export function useRunAlerts(onOpenProject: (projectId: string) => void): void {
       const wanted = Boolean(running?.size) && readGeneralPreferences().keepAwake;
       if (wanted === awake) return;
       awake = wanted;
-      void window.ohMyGameDesktop?.setKeepAwake?.(wanted).catch(() => undefined);
+      void window.cometDesktop?.setKeepAwake?.(wanted).catch(() => undefined);
     };
     void streamProjectActivity(controller.signal, ({ activity, names }) => {
       const current = new Set(activity.map(({ projectId }) => projectId));
@@ -48,11 +48,11 @@ function alertFinished(projectId: string, name: string | undefined, onOpen: (pro
   const preferences = readGeneralPreferences();
   if (preferences.runSound) playChime();
   // The desktop main process owns system notifications, including while this window is closed.
-  if (window.ohMyGameDesktop?.notifications || !preferences.runNotifications || typeof Notification === "undefined") return;
+  if (window.cometDesktop?.notifications || !preferences.runNotifications || typeof Notification === "undefined") return;
   const show = () => {
     const notification = new Notification(name ?? "Comet", { body: t("runAlerts.finished"), tag: `run:${projectId}` });
     notification.onclick = () => {
-      void window.ohMyGameDesktop?.focusWindow?.().catch(() => undefined);
+      void window.cometDesktop?.focusWindow?.().catch(() => undefined);
       window.focus();
       onOpen(projectId);
     };

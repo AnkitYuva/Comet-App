@@ -74,7 +74,7 @@ function PluginStarters() {
   }, [generation]);
   // Outside a project, `when` sees the platform and the plugins a new project starts with.
   const context = {
-    values: { platform: typeof window === "undefined" ? undefined : window.ohMyGameDesktop?.platform ?? "web" },
+    values: { platform: typeof window === "undefined" ? undefined : window.cometDesktop?.platform ?? "web" },
     plugins: new Set(starters.plugins),
   };
   const shown = starters.commands.filter((command) => command.slots.some((slot) => matchesWhen(slot.when, context)));
@@ -100,7 +100,7 @@ export function Home({ onNavigate, onCreate, onOpen, onOpenAssetCanvas, inert = 
   const { examples, covers: exampleCovers } = useExamples();
   const { sectionRef, columns, recentProjectLimit } = useProjectShelfLayout();
   const projectActions = useProjectActions(loadProjects);
-  const canImportFolder = !!window.ohMyGameDesktop?.selectProjectDirectory;
+  const canImportFolder = !!window.cometDesktop?.selectProjectDirectory;
 
   async function loadProjects() {
     setPhase("loading");

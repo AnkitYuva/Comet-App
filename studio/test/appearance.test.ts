@@ -4,12 +4,12 @@ import { applyAppearance, readPalette, readPluginTheme, setPalette, setPluginThe
 import type { PluginTheme } from "../src/shared/plugins.js";
 
 afterEach(() => {
-  delete window.ohMyGameDesktop;
+  delete window.cometDesktop;
 });
 
 function installDesktop() {
   const setAppearance = vi.fn(async () => {});
-  Object.defineProperty(window, "ohMyGameDesktop", { configurable: true, value: { setAppearance } });
+  Object.defineProperty(window, "cometDesktop", { configurable: true, value: { setAppearance } });
   return setAppearance;
 }
 

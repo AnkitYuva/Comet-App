@@ -550,7 +550,7 @@ export function BrowserPanel({
           disabled={!active?.url}
           onClick={() => {
             if (active?.url)
-              void window.ohMyGameDesktop
+              void window.cometDesktop
                 ?.openExternal?.(active.url)
                 .catch(() => {});
           }}

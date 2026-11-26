@@ -146,7 +146,7 @@ interface DesktopRuntime {
 
 declare global {
   interface Window {
-    ohMyGameDesktop?: {
+    cometDesktop?: {
       platform: string;
       runtime: DesktopRuntime;
       runtimeService?: DesktopRuntimeService;
@@ -398,7 +398,7 @@ function ipcError(cause: unknown): Error {
 
 /** Whether removing a project keeps its files: the desktop app puts Comet's own copies in the Trash. */
 export function projectRemovalKeepsFiles(): boolean {
-  return typeof window !== "undefined" && typeof window.ohMyGameDesktop?.removeProject === "function";
+  return typeof window !== "undefined" && typeof window.cometDesktop?.removeProject === "function";
 }
 
 /**
@@ -407,7 +407,7 @@ export function projectRemovalKeepsFiles(): boolean {
  * the Trash. Elsewhere a project in Comet's storage is deleted.
  */
 export async function deleteProject(projectId: string): Promise<void> {
-  const remove = window.ohMyGameDesktop?.removeProject;
+  const remove = window.cometDesktop?.removeProject;
   if (remove) await remove(projectId).catch((cause: unknown) => { throw ipcError(cause); });
   else await request(`/projects/${projectId}`, { method: "DELETE" });
   composerDrafts.deleteProject(projectId);
@@ -1141,7 +1141,7 @@ export async function exportDiagnostics(): Promise<{ blob: Blob; fileName: strin
     const fileName = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1];
     return { blob: await response.blob(), fileName: fileName ?? diagnosticsFileName(new Date()) };
   } catch (cause) {
-    const desktopExport = window.ohMyGameDesktop?.exportDiagnostics;
+    const desktopExport = window.cometDesktop?.exportDiagnostics;
     if (!desktopExport) throw cause;
     const bytes = await desktopExport();
     return { blob: new Blob([bytes], { type: "application/zip" }), fileName: diagnosticsFileName(new Date()) };
@@ -1885,7 +1885,7 @@ function modelRef(model: AgentModelRef): AgentModelRef {
 }
 
 function desktopRuntime(): DesktopRuntime | undefined {
-  const desktop = window.ohMyGameDesktop;
+  const desktop = window.cometDesktop;
   if (!desktop) return;
   const state = runtimeConnection();
   if (state.status !== "ready") throw new Error(t("api.serviceUnavailableLong"));

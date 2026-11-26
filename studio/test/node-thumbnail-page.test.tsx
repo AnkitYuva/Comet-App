@@ -45,7 +45,7 @@ beforeEach(async () => {
   vi.useFakeTimers(); vi.clearAllMocks(); vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0));
   sharedSnapshot.mockResolvedValue(undefined);
-  Object.defineProperty(window, "ohMyGameDesktop", { configurable: true, value: { finishNodeThumbnail: finish, nodeThumbnailSnapshot: sharedSnapshot } });
+  Object.defineProperty(window, "cometDesktop", { configurable: true, value: { finishNodeThumbnail: finish, nodeThumbnailSnapshot: sharedSnapshot } });
   container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
   await act(async () => root.render(<NodeThumbnailPage projectId="p" nodeId="start" />));
   await act(async () => onSnapshot({ status: "running", currentNodeId: "start", errors: [] } as unknown as NodeRuntimeSnapshot));
@@ -53,7 +53,7 @@ beforeEach(async () => {
   expect(capture).toHaveBeenCalledOnce();
 });
 afterEach(async () => {
-  await act(async () => root.unmount()); container.remove(); delete window.ohMyGameDesktop;
+  await act(async () => root.unmount()); container.remove(); delete window.cometDesktop;
   vi.useRealTimers(); vi.unstubAllGlobals();
 });
 

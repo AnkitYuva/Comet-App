@@ -108,8 +108,8 @@ export function SettingsPage({ section, agent, onSectionChange, onNavigate, onOp
 function GeneralSettings() {
   const [language, updateLanguage] = useState<LanguagePreference>(readLanguagePreference);
   const [preferences, updatePreferences] = useState<GeneralPreferences>(readGeneralPreferences);
-  const desktop = Boolean(window.ohMyGameDesktop);
-  const mod = window.ohMyGameDesktop?.platform === "darwin" || navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl";
+  const desktop = Boolean(window.cometDesktop);
+  const mod = window.cometDesktop?.platform === "darwin" || navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl";
   function change<K extends keyof GeneralPreferences>(key: K, value: GeneralPreferences[K]): void {
     setGeneralPreference(key, value);
     updatePreferences((current) => ({ ...current, [key]: value }));
@@ -140,7 +140,7 @@ function GeneralSettings() {
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup title={t("settings.general.notifications")}>
-        {!window.ohMyGameDesktop?.notifications ? <SettingsRow title={t("settings.general.runNotifications")} description={t("settings.general.runNotificationsHint")}>
+        {!window.cometDesktop?.notifications ? <SettingsRow title={t("settings.general.runNotifications")} description={t("settings.general.runNotificationsHint")}>
           <Switch label={t("settings.general.runNotifications")} checked={preferences.runNotifications} onChange={(value) => change("runNotifications", value)} />
         </SettingsRow> : null}
         <SettingsRow title={t("settings.general.runSound")} description={t("settings.general.runSoundHint")}>
@@ -149,12 +149,12 @@ function GeneralSettings() {
       </SettingsGroup>
       {desktop ? (
         <SettingsGroup title={t("settings.general.system")}>
-          {window.ohMyGameDesktop?.backgroundRunning ? <BackgroundRunningRow /> : null}
-          {window.ohMyGameDesktop?.gpuFallback ? <GpuFallbackRow /> : null}
+          {window.cometDesktop?.backgroundRunning ? <BackgroundRunningRow /> : null}
+          {window.cometDesktop?.gpuFallback ? <GpuFallbackRow /> : null}
           <SettingsRow title={t("settings.general.keepAwake")} description={t("settings.general.keepAwakeHint")}>
             <Switch label={t("settings.general.keepAwake")} checked={preferences.keepAwake} onChange={(value) => change("keepAwake", value)} />
           </SettingsRow>
-          {window.ohMyGameDesktop?.updates?.setAutomatic ? (
+          {window.cometDesktop?.updates?.setAutomatic ? (
             <SettingsRow title={t("settings.general.autoUpdate")} description={t("settings.general.autoUpdateHint")}>
               <Switch label={t("settings.general.autoUpdate")} checked={preferences.autoUpdate} onChange={(value) => change("autoUpdate", value)} />
             </SettingsRow>
@@ -167,7 +167,7 @@ function GeneralSettings() {
 
 /** The desktop owns this preference so it is available before a renderer opens. */
 function BackgroundRunningRow() {
-  const bridge = window.ohMyGameDesktop!.backgroundRunning!;
+  const bridge = window.cometDesktop!.backgroundRunning!;
   const [enabled, setEnabled] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -187,7 +187,7 @@ function BackgroundRunningRow() {
     finally { setBusy(false); }
   }
   return <>
-    <SettingsRow title={t("settings.general.backgroundRunning")} description={t(window.ohMyGameDesktop?.platform === "win32" ? "settings.general.backgroundRunningWindowsHint" : "settings.general.backgroundRunningMacHint")}>
+    <SettingsRow title={t("settings.general.backgroundRunning")} description={t(window.cometDesktop?.platform === "win32" ? "settings.general.backgroundRunningWindowsHint" : "settings.general.backgroundRunningMacHint")}>
       <Switch label={t("settings.general.backgroundRunning")} checked={enabled} disabled={!loaded || busy} onChange={(value) => { void change(value); }} />
     </SettingsRow>
     {error ? <SettingsNote tone="danger">{error}</SettingsNote> : null}
@@ -196,7 +196,7 @@ function BackgroundRunningRow() {
 
 /** Hardware acceleration, which the desktop turns off itself when the GPU process keeps crashing. */
 function GpuFallbackRow() {
-  const bridge = window.ohMyGameDesktop!.gpuFallback!;
+  const bridge = window.cometDesktop!.gpuFallback!;
   const [disabled, setDisabled] = useState<boolean>();
   const [turnedOn, setTurnedOn] = useState(false);
   const [error, setError] = useState<string>();
@@ -219,7 +219,7 @@ function GpuFallbackRow() {
     ) : null}
     {turnedOn && disabled === false ? (
       <SettingsRow title={t("settings.general.hardwareAcceleration")} description={t("settings.general.hardwareAccelerationRestartHint")}>
-        <Button size="sm" onClick={() => { void window.ohMyGameDesktop?.restartApp?.(); }}>{t("settings.general.hardwareRestartNow")}</Button>
+        <Button size="sm" onClick={() => { void window.cometDesktop?.restartApp?.(); }}>{t("settings.general.hardwareRestartNow")}</Button>
       </SettingsRow>
     ) : null}
     {error ? <SettingsNote tone="danger">{error}</SettingsNote> : null}
@@ -233,7 +233,7 @@ function ProjectLocationRow() {
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const choose = window.ohMyGameDesktop?.selectProjectDirectory;
+  const choose = window.cometDesktop?.selectProjectDirectory;
   useEffect(() => {
     let active = true;
     void getProjectLocation()
@@ -275,7 +275,7 @@ function ProjectLocationRow() {
 function NotificationSettings() {
   const [notifications, updateNotifications] = useState<NotificationPreferences>(readNotificationSettings);
   const [permission, setPermission] = useNotificationPermission();
-  const desktop = window.ohMyGameDesktop?.notifications;
+  const desktop = window.cometDesktop?.notifications;
 
   function changeEnabled(enabled: boolean): void {
     const next = { ...notifications, enabled };
@@ -466,7 +466,7 @@ const PROJECT_LINKS = [
 function AboutSettings({ onOpenNetwork, onOpenOnboarding }: { onOpenNetwork: () => void; onOpenOnboarding?: () => void }) {
   const update = useDesktopUpdate();
   const [copied, setCopied] = useState(false);
-  const updates = window.ohMyGameDesktop?.updates;
+  const updates = window.cometDesktop?.updates;
   const status = update?.status;
   const version = update?.currentVersion ?? __APP_VERSION__;
   const retry = () => {
@@ -537,7 +537,7 @@ function AboutSettings({ onOpenNetwork, onOpenOnboarding }: { onOpenNetwork: () 
 
 // The update, in whatever state the sidebar shows it.
 function UpdateControl({ status, onRetry }: { status?: NonNullable<ReturnType<typeof useDesktopUpdate>>["status"]; onRetry: () => void }) {
-  const updates = window.ohMyGameDesktop?.updates;
+  const updates = window.cometDesktop?.updates;
   if (!updates) return null;
   switch (status?.type) {
     case "available":
@@ -574,7 +574,7 @@ function UpdateControl({ status, onRetry }: { status?: NonNullable<ReturnType<ty
 function DiagnosticsSettings() {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string>();
-  const openLogsDirectory = window.ohMyGameDesktop?.openLogsDirectory;
+  const openLogsDirectory = window.cometDesktop?.openLogsDirectory;
   const openLogs = async () => {
     setError(undefined);
     try {
@@ -621,7 +621,7 @@ function UsageDataSettings() {
   const [enabled, setEnabled] = useState(readUsageDataEnabled);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const desktop = Boolean(window.ohMyGameDesktop?.updateUsageData);
+  const desktop = Boolean(window.cometDesktop?.updateUsageData);
   const label = t(desktop ? "settings.usageData.desktopToggle" : "settings.usageData.toggle");
 
   async function change(value: boolean): Promise<void> {

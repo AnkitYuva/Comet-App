@@ -70,7 +70,7 @@ function AppRoute({ navigation }: { navigation: ReturnType<typeof useAppNavigati
   const routeProjectId = route.page === "project" ? route.projectId : undefined;
   // Settings → General can reopen it at the next launch.
   useEffect(() => { if (routeProjectId) rememberLastProject(routeProjectId); }, [routeProjectId]);
-  useEffect(() => window.ohMyGameDesktop?.onShowPlaytestEditor?.((projectId) => {
+  useEffect(() => window.cometDesktop?.onShowPlaytestEditor?.((projectId) => {
     if (projectId !== routeProjectId) openProject(projectId);
     setPlaytestEditorProjectId(projectId);
   }), [routeProjectId]);
@@ -99,10 +99,10 @@ function AppRoute({ navigation }: { navigation: ReturnType<typeof useAppNavigati
     return <><Home inert={welcoming} start={start} onStartHandled={() => setStart(undefined)} onNavigate={navigateToSidebarPage} onCreate={openCreatedProject} onOpen={openProject} onOpenAssetCanvas={openAssetCanvasProject} />{welcoming ? <OnboardingArrival onComplete={() => setWelcoming(false)} /> : null}</>;
   }
   if (route.page === "community") {
-    return <Suspense fallback={sidebarFallback("community")}><GamesPage onNavigate={navigateToSidebarPage} onComet={ohMyGame} /></Suspense>;
+    return <Suspense fallback={sidebarFallback("community")}><GamesPage onNavigate={navigateToSidebarPage} onComet={cometGame} /></Suspense>;
   }
-  if (route.page === "community-profile") return <Suspense fallback={sidebarFallback("community")}><CommunityProfilePage authorId={route.authorId} onNavigate={navigateToSidebarPage} onBack={goToGames} onOpenGame={ohMyGame} /></Suspense>;
-  if (route.page === "game") return <Suspense fallback={sidebarFallback("community")}><GamePlayer gameId={route.gameId} onBack={goToGames} onNavigate={navigateToSidebarPage} onComet={ohMyGame} /></Suspense>;
+  if (route.page === "community-profile") return <Suspense fallback={sidebarFallback("community")}><CommunityProfilePage authorId={route.authorId} onNavigate={navigateToSidebarPage} onBack={goToGames} onOpenGame={cometGame} /></Suspense>;
+  if (route.page === "game") return <Suspense fallback={sidebarFallback("community")}><GamePlayer gameId={route.gameId} onBack={goToGames} onNavigate={navigateToSidebarPage} onComet={cometGame} /></Suspense>;
   if (route.page === "projects") return <Suspense fallback={sidebarFallback("projects")}><ProjectsPage projectType={route.projectType} query={route.query} sort={route.sort} onFiltersChange={(filters, replace) => navigate(projectsHash(filters), { replace })} onNavigate={navigateToSidebarPage} onOpenProject={openProject} /></Suspense>;
   if (route.page === "library") return <Suspense fallback={sidebarFallback("library")}><LibraryPage onNavigate={navigateToSidebarPage} onOpenProject={openProject} /></Suspense>;
   if (route.page === "playtest") return null;
@@ -181,7 +181,7 @@ function AppRoute({ navigation }: { navigation: ReturnType<typeof useAppNavigati
     navigate(conversationHash(projectId, conversationId, view), { replace });
   }
 
-  function ohMyGame(gameId: string): void {
+  function cometGame(gameId: string): void {
     navigate(gameHash(gameId));
   }
 

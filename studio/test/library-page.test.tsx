@@ -101,8 +101,8 @@ const openTile = (name: string) => click([...document.querySelectorAll(".ui-medi
 
 it("shows a recording saved while the page is open", async () => {
   let announce!: () => void;
-  const desktop = window as unknown as { ohMyGameDesktop?: unknown };
-  desktop.ohMyGameDesktop = { webGamePlayer: { recording: { onSaved: (listener: typeof announce) => { announce = listener; return () => {}; } } } };
+  const desktop = window as unknown as { cometDesktop?: unknown };
+  desktop.cometDesktop = { webGamePlayer: { recording: { onSaved: (listener: typeof announce) => { announce = listener; return () => {}; } } } };
   try {
     await act(async () => root!.unmount());
     root = createRoot(container!);
@@ -112,7 +112,7 @@ it("shows a recording saved while the page is open", async () => {
     await act(async () => announce());
     expect(tiles()).toContain("clip.mp4");
   } finally {
-    delete desktop.ohMyGameDesktop;
+    delete desktop.cometDesktop;
   }
 });
 
@@ -298,7 +298,7 @@ it("loads a result's own viewer only when asked, sandboxed and named to the wind
   (window as unknown as { happyDOM: { settings: { disableIframePageLoading: boolean } } }).happyDOM.settings.disableIframePageLoading = true;
   onTestFinished(() => { (window as unknown as { happyDOM: { settings: { disableIframePageLoading: boolean } } }).happyDOM.settings.disableIframePageLoading = false; });
   const allowLibraryEmbed = vi.fn(async () => {});
-  vi.stubGlobal("ohMyGameDesktop", { allowLibraryEmbed });
+  vi.stubGlobal("cometDesktop", { allowLibraryEmbed });
   await act(async () => root!.unmount());
   root = createRoot(container!);
   await act(async () => root!.render(<LibraryPage onNavigate={() => {}} onOpenProject={onOpenProject} />));

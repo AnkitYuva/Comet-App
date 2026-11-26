@@ -392,7 +392,7 @@ function GameShareDialog({ game, open, onClose }: { game: CommunityGame; open: b
   const shareRef = useRef<HTMLDivElement>(null);
   const url = gameShareUrl(game);
   const data = { title: game.title, text: game.description, url };
-  const canShare = !window.ohMyGameDesktop && typeof navigator.share === "function"
+  const canShare = !window.cometDesktop && typeof navigator.share === "function"
     && (!navigator.canShare || navigator.canShare(data));
 
   useEffect(() => {

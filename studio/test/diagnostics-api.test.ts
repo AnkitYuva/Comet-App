@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { exportDiagnostics } from "../src/renderer/api.js";
 
 afterEach(() => {
-  Reflect.deleteProperty(window, "ohMyGameDesktop");
+  Reflect.deleteProperty(window, "cometDesktop");
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -32,7 +32,7 @@ it.each(["headers", "body"])(
       }),
     );
     const desktopExport = vi.fn(async () => new Uint8Array([80, 75, 3, 4]));
-    Object.defineProperty(window, "ohMyGameDesktop", {
+    Object.defineProperty(window, "cometDesktop", {
       configurable: true,
       value: {
         runtime: { daemonUrl: "http://127.0.0.1:50000", token: "token" },
@@ -65,7 +65,7 @@ it("builds the diagnostics in the desktop app when the service cannot", async ()
     }),
   );
   const desktopExport = vi.fn(async () => new Uint8Array([80, 75, 3, 4]));
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: {
       runtime: { daemonUrl: "http://127.0.0.1:50000", token: "token" },

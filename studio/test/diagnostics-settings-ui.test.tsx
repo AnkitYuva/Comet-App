@@ -96,7 +96,7 @@ it("opens the logs folder in the desktop app only", async () => {
     .fn()
     .mockRejectedValueOnce(new Error("Folder is not available"))
     .mockResolvedValueOnce(undefined);
-  Object.defineProperty(window, "ohMyGameDesktop", {
+  Object.defineProperty(window, "cometDesktop", {
     configurable: true,
     value: { openLogsDirectory },
   });
@@ -113,7 +113,7 @@ it("opens the logs folder in the desktop app only", async () => {
     expect(openLogsDirectory).toHaveBeenCalledTimes(2);
     expect(container.querySelector('[role="alert"]')).toBeNull();
   } finally {
-    Reflect.deleteProperty(window, "ohMyGameDesktop");
+    Reflect.deleteProperty(window, "cometDesktop");
   }
 });
 
@@ -134,7 +134,7 @@ it("applies the desktop switch to usage data and crash reports", async () => {
     .mockResolvedValueOnce(true)
     .mockRejectedValueOnce(new Error("Read-only file"))
     .mockResolvedValueOnce(false);
-  vi.stubGlobal("ohMyGameDesktop", { updateUsageData });
+  vi.stubGlobal("cometDesktop", { updateUsageData });
   await renderAbout();
   const toggle = container.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Send usage data and crash reports"]')!;
 

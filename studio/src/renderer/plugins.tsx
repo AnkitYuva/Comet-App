@@ -49,7 +49,7 @@ export function PluginsSettings({ pluginId, adds: initialAdds, tab: routeTab, on
   const installing = operation !== undefined;
   const [updatedAll, setUpdatedAll] = useState<{ updated: number; review: number; failed: string[] }>();
   const [safeMode, setSafeMode] = useState(false);
-  const runtimeService = typeof window === "undefined" ? undefined : window.ohMyGameDesktop?.runtimeService;
+  const runtimeService = typeof window === "undefined" ? undefined : window.cometDesktop?.runtimeService;
   const restart = (mode: boolean) => void runtimeService?.restart({ safeMode: mode }).catch((cause: unknown) => setError(errorMessage(cause)));
   // Discover comes first, as in a store: what's installed is mostly switched on and off from projects.
   const [tab, showTab] = useState<PluginsTab>(routeTab ?? "discover");

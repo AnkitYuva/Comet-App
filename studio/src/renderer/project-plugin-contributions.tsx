@@ -24,7 +24,7 @@ export function projectWhenContext(project: Pick<ProjectState, "type" | "pluginT
     values: {
       "project.type": project.pluginType?.id ?? project.type,
       ...(project.preview?.status ? { "preview.status": project.preview.status } : {}),
-      platform: typeof window === "undefined" ? undefined : window.ohMyGameDesktop?.platform ?? "web",
+      platform: typeof window === "undefined" ? undefined : window.cometDesktop?.platform ?? "web",
     },
     plugins: new Set(plugins),
   };

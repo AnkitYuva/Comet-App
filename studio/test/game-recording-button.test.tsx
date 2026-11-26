@@ -36,17 +36,17 @@ beforeEach(() => {
   for (const mock of [bridge.start, bridge.stop, bridge.state, bridge.onState]) mock.mockClear();
   bridge.start.mockImplementation(async () => {});
   bridge.state.mockImplementation(async (projectId) => ({ projectId, status: "idle" }));
-  (window as unknown as { ohMyGameDesktop: unknown }).ohMyGameDesktop = { webGamePlayer: { recording: bridge } };
+  (window as unknown as { cometDesktop: unknown }).cometDesktop = { webGamePlayer: { recording: bridge } };
 });
 afterEach(async () => {
   await act(async () => { for (const root of roots.splice(0)) root.unmount(); });
   document.body.innerHTML = "";
-  delete (window as unknown as { ohMyGameDesktop?: unknown }).ohMyGameDesktop;
+  delete (window as unknown as { cometDesktop?: unknown }).cometDesktop;
 });
 
 describe("game record button", () => {
   it("is absent where a game can't be recorded", async () => {
-    delete (window as unknown as { ohMyGameDesktop?: unknown }).ohMyGameDesktop;
+    delete (window as unknown as { cometDesktop?: unknown }).cometDesktop;
     const host = await render(<GameRecordButton projectId="p" gameRunning />);
     expect(host.querySelector(".preview-record-button")).toBeNull();
   });

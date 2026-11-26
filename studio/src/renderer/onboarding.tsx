@@ -549,7 +549,7 @@ function StartChoices({ busy, onChoose }: {
   busy: boolean;
   onChoose: (start: OnboardingStart) => void;
 }) {
-  const canImport = Boolean(window.ohMyGameDesktop?.selectProjectDirectory);
+  const canImport = Boolean(window.cometDesktop?.selectProjectDirectory);
   const choices: { id: OnboardingStart; icon: IconComponent; title: string; hint: string }[] = [
     { id: "prompt", icon: Sparkles, title: t("onboarding.startPrompt"), hint: t("onboarding.startPromptHint") },
     { id: "blank", icon: FilePlus, title: t("home.startBlank"), hint: t("onboarding.startBlankHint") },

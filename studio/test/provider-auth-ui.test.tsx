@@ -233,7 +233,7 @@ it("offers the sign-in link to copy when the browser cannot open", async () => {
   const openExternal = vi.fn(async () => {
     throw new Error("Failed to open: no application is associated (0x483)");
   });
-  vi.stubGlobal("ohMyGameDesktop", { openExternal });
+  vi.stubGlobal("cometDesktop", { openExternal });
   await render();
   const oauth = [
     ...host.querySelectorAll<HTMLButtonElement>(".settings-form-actions button"),

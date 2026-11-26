@@ -20,7 +20,7 @@ export async function captureElement(
   annotate?: (context: CanvasRenderingContext2D, width: number, height: number) => void,
   capture?: () => Promise<Uint8Array>,
 ): Promise<{ blob: Blob; width: number; height: number } | undefined> {
-  const capturePage = window.ohMyGameDesktop?.capturePage;
+  const capturePage = window.cometDesktop?.capturePage;
   const bounds = element.getBoundingClientRect();
   if ((!capture && !capturePage) || bounds.width < 1 || bounds.height < 1) return undefined;
   // The game's own capture is JPEG and the window's is PNG; decoding reads the format from the bytes.

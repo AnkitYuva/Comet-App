@@ -199,7 +199,7 @@ describe("project return flow", () => {
 describe("Playtest asking for its editor", () => {
   it("opens the project unless it is already open", async () => {
     let show: ((projectId: string) => void) | undefined;
-    vi.stubGlobal("ohMyGameDesktop", {
+    vi.stubGlobal("cometDesktop", {
       onShowPlaytestEditor: (listener: (projectId: string) => void) => {
         show = listener;
         return () => {

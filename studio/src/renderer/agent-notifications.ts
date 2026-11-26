@@ -31,7 +31,7 @@ export function setNotificationSettings(settings: NotificationSettings): void {
  * app keeps them, so notifications still follow them while the window is closed.
  */
 export function sendNotificationPreferences(settings = readNotificationSettings()): void {
-  void window.ohMyGameDesktop?.notifications?.setPreferences({
+  void window.cometDesktop?.notifications?.setPreferences({
     ...settings,
     text: {
       fallbackTitle: "Comet",
@@ -49,14 +49,14 @@ export function sendNotificationPreferences(settings = readNotificationSettings(
 /** Asks for the system permission on the first prompt of each launch, while the user is at the app. */
 export function notifyPromptSent(): void {
   if (!readNotificationSettings().enabled) return;
-  void window.ohMyGameDesktop?.notifications?.promptSent().catch(() => undefined);
+  void window.cometDesktop?.notifications?.promptSent().catch(() => undefined);
 }
 
 /** The system permission, read again whenever the window comes back to the front, such as from System Settings. */
 export function useNotificationPermission(): [AgentNotificationPermission | undefined, (next: AgentNotificationPermission) => void] {
   const [permission, setPermission] = useState<AgentNotificationPermission>();
   useEffect(() => {
-    const notifications = window.ohMyGameDesktop?.notifications;
+    const notifications = window.cometDesktop?.notifications;
     if (!notifications) return undefined;
     let current = true;
     const refresh = () => {
@@ -75,7 +75,7 @@ export function useNotificationPermission(): [AgentNotificationPermission | unde
 /** Tells the desktop app which conversation is on screen, so its notifications are not shown while the window is in front. */
 export function useNotificationView(projectId: string | undefined, conversationId: string | undefined): void {
   useEffect(() => {
-    const notifications = window.ohMyGameDesktop?.notifications;
+    const notifications = window.cometDesktop?.notifications;
     if (!notifications || !projectId || !conversationId) return undefined;
     void notifications.setView({ projectId, conversationId }).catch(() => undefined);
     return () => { void notifications.setView(null).catch(() => undefined); };
@@ -87,7 +87,7 @@ export function useNotificationTargets(open: (target: AgentNotificationTarget) =
   const latest = useRef(open);
   latest.current = open;
   useEffect(() => {
-    const notifications = window.ohMyGameDesktop?.notifications;
+    const notifications = window.cometDesktop?.notifications;
     if (!notifications) return undefined;
     const take = () => {
       void notifications.takeTarget().then((target) => { if (target) latest.current(target); }, () => undefined);

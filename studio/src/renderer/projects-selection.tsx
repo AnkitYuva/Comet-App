@@ -172,7 +172,7 @@ export function batchRemoval(projects: ProjectState[]): { title: string; outcome
   const external = projects.filter((project) => project.workspaceLocation === "external").length;
   const stored = projects.length - external;
   const keepsFiles = projectRemovalKeepsFiles();
-  const recycleBin = typeof window !== "undefined" && window.ohMyGameDesktop?.platform === "win32";
+  const recycleBin = typeof window !== "undefined" && window.cometDesktop?.platform === "win32";
   const outcomes: string[] = [];
   if (stored) {
     const key = keepsFiles ? (recycleBin ? "projects.removeManyToRecycleBin" : "projects.removeManyToTrash") : "projects.removeManyDeletes";

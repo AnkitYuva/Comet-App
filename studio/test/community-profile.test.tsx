@@ -370,7 +370,7 @@ describe("game detail management", () => {
     const desktop = { platform: "win32", windowControls: {
       minimize, state: async () => ({ maximized: false }), onState: () => () => {},
     } };
-    vi.stubGlobal("ohMyGameDesktop", desktop);
+    vi.stubGlobal("cometDesktop", desktop);
     await renderPlayer();
     await chooseUnpublish();
     const selector = '.desktop-window-controls button[aria-label="Minimize"]';

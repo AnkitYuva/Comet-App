@@ -67,12 +67,12 @@ describe("PluginAddDialog", () => {
       await submit();
     };
     afterEach(() => {
-      delete (window as { ohMyGameDesktop?: unknown }).ohMyGameDesktop;
+      delete (window as { cometDesktop?: unknown }).cometDesktop;
       window.location.hash = "";
     });
 
     it("offers the update where the app can update itself", async () => {
-      (window as { ohMyGameDesktop?: unknown }).ohMyGameDesktop = { updates: {} };
+      (window as { cometDesktop?: unknown }).cometDesktop = { updates: {} };
       await refuse("needs-app-update");
       expect(dialog().textContent).toContain("needs a newer version");
       expect(dialog().textContent).not.toContain("Refused in English.");
@@ -86,7 +86,7 @@ describe("PluginAddDialog", () => {
       expect(dialog().textContent).toContain("needs a newer version");
       expect(button("Update Comet")).toBeUndefined();
 
-      (window as { ohMyGameDesktop?: unknown }).ohMyGameDesktop = { updates: {} };
+      (window as { cometDesktop?: unknown }).cometDesktop = { updates: {} };
       await refuse("needs-plugin-update");
       expect(dialog().textContent).toContain("Its author needs to update it");
       expect(button("Update Comet")).toBeUndefined();
@@ -216,7 +216,7 @@ describe("PluginAddDialog", () => {
 
   it("offers a folder on the desktop and reviews what it picks, warning about native code", async () => {
     const selectPluginDirectory = vi.fn(async () => "/plugins/maker");
-    Object.assign(window, { ohMyGameDesktop: { selectPluginDirectory } });
+    Object.assign(window, { cometDesktop: { selectPluginDirectory } });
     try {
       answer = () => Response.json({ ...preview, asks: ["native"], source: { type: "directory", path: "/plugins/maker" }, origin: undefined });
       await open();
@@ -226,7 +226,7 @@ describe("PluginAddDialog", () => {
       expect(dialog().textContent).toContain("/plugins/maker");
       expect(dialog().querySelector('[role="alert"]')?.textContent).toContain("It runs its own code on this computer");
     } finally {
-      Object.assign(window, { ohMyGameDesktop: undefined });
+      Object.assign(window, { cometDesktop: undefined });
     }
   });
 

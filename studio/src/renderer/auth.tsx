@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [serviceGeneration]);
 
   useEffect(() => {
-    const desktopAuth = window.ohMyGameDesktop?.auth;
+    const desktopAuth = window.cometDesktop?.auth;
     if (!supabase || !desktopAuth) return;
     let active = true;
     const consume = async () => {
@@ -218,7 +218,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setOAuthBrowserOpen(false);
     setError(undefined);
     try {
-      const desktopAuth = window.ohMyGameDesktop?.auth;
+      const desktopAuth = window.cometDesktop?.auth;
       if (desktopAuth) {
         const authorizationUrl = await createOAuthAuthorizationUrl(supabase, provider, await desktopAuth.callbackUrl());
         await desktopAuth.openUrl(authorizationUrl);
@@ -227,7 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await startOAuth(supabase, provider, `${window.location.origin}${window.location.pathname}${window.location.hash}`);
       }
     } catch (signInError) {
-      await window.ohMyGameDesktop?.auth.cancel().catch(() => undefined);
+      await window.cometDesktop?.auth.cancel().catch(() => undefined);
       setError(errorMessage(signInError));
       setPendingProvider(undefined);
       setOAuthBrowserOpen(false);
@@ -244,7 +244,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           allowClose={oauthBrowserOpen}
           pendingProvider={pendingProvider}
           onClose={() => {
-            void window.ohMyGameDesktop?.auth.cancel().catch(() => undefined);
+            void window.cometDesktop?.auth.cancel().catch(() => undefined);
             settleAccessTokenRequest(undefined);
             setDialogOpen(false);
             setError(undefined);

@@ -110,7 +110,7 @@ interface PlayerState extends WebGamePlayerState {
 }
 
 export function useWebGamePlayer(projectId: string | undefined, previewBaseUrl: string | undefined, previewRevision?: number, playerPath?: string) {
-  const desktop = typeof window === "undefined" ? undefined : window.ohMyGameDesktop?.webGamePlayer;
+  const desktop = typeof window === "undefined" ? undefined : window.cometDesktop?.webGamePlayer;
   const bridge = desktop ?? browserPlayers;
   const initial = (): PlayerState => ({ projectId: projectId ?? "", open: !desktop && !!projectId && browserPlayers.isOpen(projectId), checking: !!desktop && !!projectId, pending: false });
   const [state, setState] = useState<PlayerState>(initial);

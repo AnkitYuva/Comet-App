@@ -17,7 +17,7 @@ export function useDesktopSave(save: () => Promise<void>): void {
 export function DesktopCloseGuard({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(desktopSave.subscribe, desktopSave.getSnapshot, desktopSave.getSnapshot);
   useEffect(() => {
-    const bridge = window.ohMyGameDesktop;
+    const bridge = window.cometDesktop;
     const prepare = bridge?.onPrepareClose?.(() => desktopSave.prepare());
     const cancel = bridge?.onCancelClose?.((error) => desktopSave.cancel(error));
     return () => { prepare?.(); cancel?.(); };

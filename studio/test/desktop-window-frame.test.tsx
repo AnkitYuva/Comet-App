@@ -15,7 +15,7 @@ const windowControls = () => ({
 describe("DesktopWindowFrame", () => {
   it("lays the window's controls over the page instead of a title bar row", () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: {
+      cometDesktop: {
         platform: "win32",
         windowMenu: { setLabels: vi.fn() },
         windowControls: windowControls(),
@@ -35,7 +35,7 @@ describe("DesktopWindowFrame", () => {
 
   it("leaves macOS to the title bar it had before", () => {
     vi.stubGlobal("window", {
-      ohMyGameDesktop: {
+      cometDesktop: {
         platform: "darwin",
         windowMenu: { setLabels: vi.fn() },
         windowControls: windowControls(),

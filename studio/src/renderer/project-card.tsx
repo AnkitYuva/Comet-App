@@ -65,7 +65,7 @@ function SelectMark({ project, selection }: { project: ProjectState; selection: 
 function useProjectMenu(project: ProjectState, onOpen: () => void, actions?: ProjectCardActions): { menu?: MenuEntry[]; error?: string } {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string>();
-  const openProjectFile = typeof window !== "undefined" ? window.ohMyGameDesktop?.openProjectFile : undefined;
+  const openProjectFile = typeof window !== "undefined" ? window.cometDesktop?.openProjectFile : undefined;
 
   async function openFolder(): Promise<void> {
     if (!openProjectFile) return;

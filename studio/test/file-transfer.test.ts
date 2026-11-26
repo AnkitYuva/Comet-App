@@ -70,7 +70,7 @@ describe("renderer file transfers", () => {
     const target = { isConnected: true };
     const paste = vi.fn();
     vi.stubGlobal("document", { activeElement: target });
-    vi.stubGlobal("window", { ohMyGameDesktop: { clipboard: { files: async () => [{ name: "hero.png", relativePath: "art/hero.png", bytes: new Uint8Array([1, 2]), lastModified: 123 }], paste } } });
+    vi.stubGlobal("window", { cometDesktop: { clipboard: { files: async () => [{ name: "hero.png", relativePath: "art/hero.png", bytes: new Uint8Array([1, 2]), lastModified: 123 }], paste } } });
     const onFiles = vi.fn(), preventDefault = vi.fn();
     pasteNativeFiles({ target, metaKey: true, key: "v", nativeEvent: {}, preventDefault } as unknown as KeyboardEvent<HTMLElement>, onFiles);
     await vi.waitFor(() => expect(onFiles).toHaveBeenCalledOnce());
@@ -85,7 +85,7 @@ describe("renderer file transfers", () => {
   it("returns ordinary text paste to Electron and ignores composition shortcuts", async () => {
     const target = { isConnected: true }, files = vi.fn(async () => []), paste = vi.fn();
     vi.stubGlobal("document", { activeElement: target });
-    vi.stubGlobal("window", { ohMyGameDesktop: { clipboard: { files, paste } } });
+    vi.stubGlobal("window", { cometDesktop: { clipboard: { files, paste } } });
     const event = { target, ctrlKey: true, key: "v", nativeEvent: { isComposing: true }, preventDefault: vi.fn() };
     pasteNativeFiles(event as unknown as KeyboardEvent<HTMLElement>, vi.fn());
     expect(files).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe("renderer file transfers", () => {
     const documentState = { activeElement: target };
     let finish!: (files: unknown[]) => void;
     vi.stubGlobal("document", documentState);
-    vi.stubGlobal("window", { ohMyGameDesktop: { clipboard: { files: () => new Promise(resolve => { finish = resolve; }), paste: vi.fn() } } });
+    vi.stubGlobal("window", { cometDesktop: { clipboard: { files: () => new Promise(resolve => { finish = resolve; }), paste: vi.fn() } } });
     const onFiles = vi.fn();
     pasteNativeFiles({ target, metaKey: true, key: "v", nativeEvent: {}, preventDefault: vi.fn() } as unknown as KeyboardEvent<HTMLElement>, onFiles);
     documentState.activeElement = { isConnected: true };

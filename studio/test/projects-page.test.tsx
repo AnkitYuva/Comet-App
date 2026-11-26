@@ -160,7 +160,7 @@ describe("Projects page", () => {
   });
 
   it("puts a project's files in the Trash in the desktop app", async () => {
-    vi.stubGlobal("ohMyGameDesktop", { platform: "darwin", removeProject: vi.fn() });
+    vi.stubGlobal("cometDesktop", { platform: "darwin", removeProject: vi.fn() });
     try {
       await render();
       await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Project actions for Garden Keepers"]')!.click());

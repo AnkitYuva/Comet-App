@@ -11,7 +11,7 @@ export function projectRemoval(project: ProjectState): { title: string; descript
   const title = t("projects.removeTitle", { name: project.name });
   if (project.workspaceLocation === "external") return { title, description: t("projects.removeKeepsFolder", { path: project.workspacePath }), deletes: false };
   if (projectRemovalKeepsFiles()) {
-    const recycleBin = typeof window !== "undefined" && window.ohMyGameDesktop?.platform === "win32";
+    const recycleBin = typeof window !== "undefined" && window.cometDesktop?.platform === "win32";
     return { title, description: t(recycleBin ? "projects.removeToRecycleBin" : "projects.removeToTrash"), deletes: false };
   }
   return { title, description: t("projects.removeDeletes"), deletes: true };
