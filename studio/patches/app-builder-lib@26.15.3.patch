@@ -6,7 +6,7 @@ index cd7986e44e0b47f840b4ff34b75397ed75ff2f42..ee9e1122d018be66fc1bb91c1ba30f7b
  }
  async function addCustomMessageFileInclude(input, packager, scriptGenerator, langConfigurator) {
      const data = (0, js_yaml_1.load)(await (0, fs_extra_1.readFile)(path.join(nsisUtil_1.nsisTemplatesDir, input), "utf-8"));
-+    // OhMyGame: build/messages.yml adds installer messages and replaces bundled ones.
++    // Comet: build/messages.yml adds installer messages and replaces bundled ones.
 +    if (input === "messages.yml") {
 +        const custom = await (0, fs_extra_1.readFile)(path.join(packager.info.buildResourcesDir, input), "utf-8").catch(error => {
 +            if (error.code === "ENOENT") return undefined;

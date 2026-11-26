@@ -15,18 +15,18 @@ ShowInstDetails nevershow
 !insertmacro MUI_LANGUAGE English
 !insertmacro MUI_LANGUAGE SimpChinese
 !insertmacro customHeader
-LangString omgInstalling 1033 "Installing..."
-LangString omgInstalling 2052 "正在安装..."
-LangString omgPreparing 1033 "Preparing installation..."
-LangString omgExtracting 1033 "Extracting application files..."
-LangString omgCopying 1033 "Copying application files..."
-LangString omgFinalizing 1033 "Finishing installation..."
-LangString omgComplete 1033 "Installation complete."
-LangString omgPreparing 2052 "正在准备安装..."
-LangString omgExtracting 2052 "正在解压程序文件..."
-LangString omgCopying 2052 "正在复制程序文件..."
-LangString omgFinalizing 2052 "正在完成安装..."
-LangString omgComplete 2052 "安装完成。"
+LangString cometInstalling 1033 "Installing..."
+LangString cometInstalling 2052 "正在安装..."
+LangString cometPreparing 1033 "Preparing installation..."
+LangString cometExtracting 1033 "Extracting application files..."
+LangString cometCopying 1033 "Copying application files..."
+LangString cometFinalizing 1033 "Finishing installation..."
+LangString cometComplete 1033 "Installation complete."
+LangString cometPreparing 2052 "正在准备安装..."
+LangString cometExtracting 2052 "正在解压程序文件..."
+LangString cometCopying 2052 "正在复制程序文件..."
+LangString cometFinalizing 2052 "正在完成安装..."
+LangString cometComplete 2052 "安装完成。"
 LangString appCannotBeClosed 1033 "Files could not be copied."
 LangString appCannotBeClosed 2052 "无法复制文件。"
 Var smokeLog
@@ -44,16 +44,16 @@ FunctionEnd
 
 Function Snapshot
   Pop $R6
-  SendMessage $omgProgressBar ${PBM_GETPOS} 0 0 $R7
-  System::Call 'user32::GetWindowTextW(p $omgProgressText, w .r4, i ${NSIS_MAX_STRLEN})'
+  SendMessage $cometProgressBar ${PBM_GETPOS} 0 0 $R7
+  System::Call 'user32::GetWindowTextW(p $cometProgressText, w .r4, i ${NSIS_MAX_STRLEN})'
   FileOpen $R8 $smokeLog a
   FileSeek $R8 0 END
-  FileWriteUTF16LE $R8 "$R6|$omgProgress|$R7|$4$\r$\n"
+  FileWriteUTF16LE $R8 "$R6|$cometProgress|$R7|$4$\r$\n"
   FileClose $R8
 FunctionEnd
 
 Function SmokeFinish
-  Call OhMyGameInstallProgressFinish
+  Call CometInstallProgressFinish
   Push "finish"
   Call Snapshot
   !ifdef PREVIEW
@@ -69,14 +69,14 @@ Section
   IfSilent geometry_done
   System::Call '*(i, i, i, i) p .r0'
   System::Call '*(i, i, i, i) p .r1'
-  System::Call 'user32::GetWindowRect(p $omgProgressBar, p r0)'
+  System::Call 'user32::GetWindowRect(p $cometProgressBar, p r0)'
   System::Call 'user32::GetWindowRect(p $mui.InstFilesPage.ProgressBar, p r1)'
   System::Call 'user32::EqualRect(p r0, p r1) i .r2'
   ${If} $2 != 1
     SetErrorLevel 6
     Quit
   ${EndIf}
-  System::Call 'user32::GetWindowRect(p $omgProgressText, p r0)'
+  System::Call 'user32::GetWindowRect(p $cometProgressText, p r0)'
   System::Call 'user32::GetWindowRect(p $mui.InstFilesPage.Text, p r1)'
   System::Call 'user32::EqualRect(p r0, p r1) i .r2'
   ${If} $2 != 1
@@ -93,13 +93,13 @@ Section
   # Exercise 64-bit arithmetic, even when the actual fixture archive is small.
   Push 5000000000
   Push 2500000000
-  Call OhMyGameExtractProgress
+  Call CometExtractProgress
   Push "large-payload"
   Call Snapshot
   # Retry from an earlier extraction point must hold the visible percentage.
   Push 100
   Push 10
-  Call OhMyGameExtractProgress
+  Call CometExtractProgress
   Push "retry"
   Call Snapshot
   SendMessage $mui.InstFilesPage.ProgressBar ${PBM_SETPOS} 24000 0
@@ -107,8 +107,8 @@ Section
   Push "native-reset"
   Call Snapshot
   !ifdef PREVIEW
-    StrCpy $omgProgressPhase "$(omgExtracting)"
-    Call OhMyGameInstallProgressUpdate
+    StrCpy $cometProgressPhase "$(cometExtracting)"
+    Call CometInstallProgressUpdate
     IfSilent preview_done
     Sleep 45000
     preview_done:
@@ -120,8 +120,8 @@ Section
   IfFileExists "$OUTDIR\payload.bin" +3
     SetErrorLevel 2
     Quit
-  ${If} $omgExtractCompleted == 0
-  ${OrIf} $omgExtractTotal == 0
+  ${If} $cometExtractCompleted == 0
+  ${OrIf} $cometExtractTotal == 0
     SetErrorLevel 3
     Quit
   ${EndIf}

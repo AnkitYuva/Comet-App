@@ -324,7 +324,7 @@ index d1da13a..88781c1 100644
  export function isRetryableAssistantError(message) {
      if (message.stopReason !== "error" || !message.errorMessage)
          return false;
-+    // OhMyGame's WebSocket adapter preserves provider rejections as diagnostics.
++    // Comet's WebSocket adapter preserves provider rejections as diagnostics.
 +    // Parameter names such as "timeout" must not turn a rejected request into a retry.
 +    if (message.diagnostics?.some((diagnostic) => diagnostic.type === "provider_failure"
 +        && diagnostic.details?.transport === "websocket"

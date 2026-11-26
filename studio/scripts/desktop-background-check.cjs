@@ -5,7 +5,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const directory = process.argv[2];
 app.setPath("userData", path.join(directory, "profile"));
-process.env.OHMYGAME_DATA_DIR = path.join(directory, "data");
+process.env.COMET_DATA_DIR = path.join(directory, "data");
 process.env.PI_CODING_AGENT_DIR = path.join(directory, "agent");
 process.argv.push("--built-renderer");
 const deadline = setTimeout(() => {
@@ -36,11 +36,11 @@ require("../dist/desktop/bootstrap.cjs");
       evaluate("Boolean(document.querySelector('.desktop-close-content'))"),
     );
     assert.equal(
-      await evaluate("window.ohMyGameDesktop.backgroundRunning.get()"),
+      await evaluate("window.cometDesktop.backgroundRunning.get()"),
       false,
     );
     assert.equal(
-      await evaluate("window.ohMyGameDesktop.backgroundRunning.set(true)"),
+      await evaluate("window.cometDesktop.backgroundRunning.set(true)"),
       true,
     );
     await evaluate(
@@ -82,15 +82,15 @@ require("../dist/desktop/bootstrap.cjs");
       evaluate("Boolean(document.querySelector('.desktop-close-content'))"),
     );
     assert.equal(
-      await evaluate("window.ohMyGameDesktop.backgroundRunning.get()"),
+      await evaluate("window.cometDesktop.backgroundRunning.get()"),
       true,
     );
     assert.equal(
-      await evaluate("window.ohMyGameDesktop.backgroundRunning.set(false)"),
+      await evaluate("window.cometDesktop.backgroundRunning.set(false)"),
       false,
     );
     assert.equal(
-      await evaluate("window.ohMyGameDesktop.backgroundRunning.set(true)"),
+      await evaluate("window.cometDesktop.backgroundRunning.set(true)"),
       true,
     );
     window.close();

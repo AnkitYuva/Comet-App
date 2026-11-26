@@ -82,7 +82,7 @@
         "objc-js": "1.6.0",
       },
     },
-    "packages/create-ohmygame-plugin": {
+    "packages/create-comet-plugin": {
       "name": "create-comet-plugin",
       "version": "2.36.0",
       "bin": {
@@ -1042,7 +1042,7 @@
 
     "cors": ["cors@2.8.6", "", { "dependencies": { "object-assign": "^4", "vary": "^1" } }, "sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw=="],
 
-    "create-comet-plugin": ["create-comet-plugin@workspace:packages/create-ohmygame-plugin"],
+    "create-comet-plugin": ["create-comet-plugin@workspace:packages/create-comet-plugin"],
 
     "cross-dirname": ["cross-dirname@0.1.0", "", {}, "sha512-+R08/oI0nl3vfPcqftZRpytksBXDzOUveBq/NBVx0sUp1axwzPQrKinNx5yd5sxPu8j1wIy8AfnVQ+5eFdha6Q=="],
 
