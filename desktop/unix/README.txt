@@ -1,4 +1,4 @@
-CodeMonkey for Linux and Raspberry Pi
+Comet for Linux and Raspberry Pi
 =====================================
 
 Run it:             ./start.sh
@@ -7,7 +7,7 @@ Add it to the menu: ./install.sh
 It needs Python 3.10 or newer (Raspberry Pi OS 12 and Ubuntu 22.04 or later have it):
     sudo apt install python3
 
-Your sessions and settings are kept in ~/.config/CodeMonkey, so a newer version can be
+Your sessions and settings are kept in ~/.config/Comet, so a newer version can be
 unpacked anywhere and keeps them. Delete that folder to start over.
 
 Saved API keys go to the system keyring (GNOME Keyring or KWallet) through secret-tool:

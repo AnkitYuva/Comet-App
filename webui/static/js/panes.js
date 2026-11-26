@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, panes.js: Split view, pop-outs, the panes beside the chat, the branch bar.
+/* Comet page, panes.js: Split view, pop-outs, the panes beside the chat, the branch bar.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- split view and windows of their own (Claude Code's Open in → Split view / New window) ----------------
@@ -52,7 +52,7 @@ function openPoppedPane(spec) {
   else if (id === "plan-pane") togglePlan();
   else if (id === "term-pane") toggleTerm();
   else if (id === "review") openReview(isNaN(+parts[1]) ? parts[1] : +parts[1]);
-  document.title = (S.snap && S.snap.title ? S.snap.title + " \u00b7 " : "") + ({ "tasks-pane": "Tasks", "plan-pane": "Plan", "term-pane": "Terminal", review: "Changes" }[id] || "CodeMonkey");
+  document.title = (S.snap && S.snap.title ? S.snap.title + " \u00b7 " : "") + ({ "tasks-pane": "Tasks", "plan-pane": "Plan", "term-pane": "Terminal", review: "Changes" }[id] || "Comet");
 }
 
 /* ---------------- panes beside the chat: one at a time, as Claude Code docks them ---------------- */
@@ -392,7 +392,7 @@ function toggleBrowser(url) {
 }
 function noticeLocalUrl(text) {
   var m = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d{2,5}[^\s"'<>)\]]*/.exec(String(text || ""));
-  if (!m || m[0].indexOf(location.host) >= 0) return;   // not CodeMonkey itself
+  if (!m || m[0].indexOf(location.host) >= 0) return;   // not Comet itself
   S.br.seen = m[0].replace(/[.,;]+$/, "");
 }
 function wireBrowser() {
@@ -467,7 +467,7 @@ function fixCard(l) {
   title.lastChild.textContent = why.title || "It stopped with an error";
   card.appendChild(h("p", "", why.plain || "The command ended with an error."));
   if (tries) card.appendChild(h("p", "fixnote", tries >= FIX_TRIES
-    ? "CodeMonkey has tried " + tries + " times. It may need a hand: show the full error, or say in the chat what the program should do."
+    ? "Comet has tried " + tries + " times. It may need a hand: show the full error, or say in the chat what the program should do."
     : "Tried " + tries + (tries === 1 ? " time" : " times") + " so far."));
   var row = card.appendChild(h("div", "btnrow"));
   row.appendChild(button(tries ? "Try again" : "Fix it", function () { fixIt(card, l, tries); }, "primary"));
@@ -491,10 +491,10 @@ function fixState(card, kind, title, text) {
   card.querySelector(".btnrow").classList.toggle("hidden", kind === "busy" || kind === "good");
 }
 function fixIt(card, l, tries) {
-  if (S.workStart) { toast("Wait for CodeMonkey to finish what it's doing"); return; }
+  if (S.workStart) { toast("Wait for Comet to finish what it's doing"); return; }
   var output = String(l.output || "").replace(/```/g, "'''");
   S.fix = { card: card, command: l.command, tries: tries + 1, phase: "fixing", sid: S.current };
-  fixState(card, "busy", "Fixing it…", "CodeMonkey is looking at the error and changing the code. Follow along in the chat.");
+  fixState(card, "busy", "Fixing it…", "Comet is looking at the error and changing the code. Follow along in the chat.");
   sendText("Fix this error for me.\n\nI ran `" + l.command + "` and it failed (exit " + l.code + "):\n\n```\n" + output + "\n```\n\n" +
     "Find what caused it and fix the code, without changing what the program is meant to do. Then run `" + l.command +
     "` again to check (if it's a program that keeps running, like a game or a server, give it a short time limit), and keep going" +
@@ -713,7 +713,7 @@ function addTaskCard(t) {
 
 /* ---------------- suggested next prompt (grey text in the empty box) ---------------- */
 
-var PLACEHOLDER = "Ask CodeMonkey to build or fix something   ·   / for commands";
+var PLACEHOLDER = "Ask Comet to build or fix something   ·   / for commands";
 function setSuggestion(text) {
   S.suggestion = text || "";
   var input = $("input");

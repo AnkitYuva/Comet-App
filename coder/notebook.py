@@ -68,7 +68,7 @@ def _output(output: Dict[str, Any], images) -> str:
         if mime in data:
             raw = data[mime]
             raw = "".join(raw) if isinstance(raw, list) else str(raw)
-            path = os.path.join(tempfile.gettempdir(), "codemonkey-nb", f"out-{time.time_ns()}{ext}")
+            path = os.path.join(tempfile.gettempdir(), "comet-nb", f"out-{time.time_ns()}{ext}")
             try:
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:

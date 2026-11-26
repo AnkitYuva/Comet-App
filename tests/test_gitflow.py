@@ -96,7 +96,7 @@ def test_create_pr_needs_a_github_remote():
             sid, _ = make_session_with_fake(base, work, [])
             status, s = http("GET", f"{base}/api/sessions/{sid}/git")
             assert status == 200 and s["repo"] and s["pr"] is None
-            status, r = http("POST", f"{base}/api/sessions/{sid}/git/pr", {"title": "x", "branch": "codemonkey/x"})
+            status, r = http("POST", f"{base}/api/sessions/{sid}/git/pr", {"title": "x", "branch": "comet/x"})
             assert status == 400 and "GitHub remote" in r["error"], r
             status, r = http("POST", f"{base}/api/sessions/{sid}/git/commit", {"message": "nothing"})
             assert status == 400 and "nothing to commit" in r["error"], r

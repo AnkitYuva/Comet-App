@@ -45,6 +45,7 @@ from .jobs import Jobs
 from .learn import Learner
 from .codegate import CodeGate
 from .devices import Devices
+from .gamestudio import GameStudioService
 from .failover import Breaker, ResilientClient
 from .models import Models, profile_for, reasoning_params
 from .phone import Phone
@@ -331,7 +332,7 @@ def _plain_condense(text: str) -> str:
     return text
 
 
-#: The CodeMonkey folder: a session working in it is offered the doctor tool.
+#: The Comet folder: a session working in it is offered the doctor tool.
 _APP_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -384,7 +385,7 @@ BEGINNER_TEXT = """
 
 
 def app_version() -> str:
-    """CodeMonkey's version, as the desktop app is built with it (desktop/package.json).
+    """Comet's version, as the desktop app is built with it (desktop/package.json).
 
     A build given to someone else has no desktop folder; its .bundle-version says "<version> <commit>".
     """
@@ -430,7 +431,7 @@ class _McpHost:
     def _session(client: Any) -> Any:
         session = client.caller()
         if session is None or not hasattr(session, "mcp_sample"):
-            raise RuntimeError("no CodeMonkey session is using this server right now")
+            raise RuntimeError("no Comet session is using this server right now")
         return session
 
     def sample(self, client: Any, params: Dict[str, Any]) -> Any:
@@ -768,16 +769,16 @@ class WebSession:
                 return result
             bash.func = run_bash
         if os.path.normcase(self.project_dir) == os.path.normcase(_APP_ROOT):
-            # working on CodeMonkey itself: the wiring checks the Settings button runs are a tool too
+            # working on Comet itself: the wiring checks the Settings button runs are a tool too
             registry.register(Tool(
                 name="doctor",
-                description=("Run CodeMonkey's own wiring checks (doctor.py): how its parts are connected, "
+                description=("Run Comet's own wiring checks (doctor.py): how its parts are connected, "
                              "which a unit test does not see. Run it after changing how parts fit together."),
                 parameters={"type": "object", "properties": {}},
                 func=lambda: _doctor_report(app.health_check()),
             ))
         if getattr(app, "codeknow", None) is not None and app.codeknow.enabled():
-            # what CodeMonkey knows for certain, as tools: the SDK headers and assemblers, and the kernel
+            # what Comet knows for certain, as tools: the SDK headers and assemblers, and the kernel
             from .knowtools import agent_tools
 
             for tool in agent_tools(app.codeknow, lambda: self.project_dir):
@@ -2584,7 +2585,7 @@ class WebSession:
             return say(f"Could not start the loop: {exc}")
         store.update_job(job["id"], session_id=self.id)   # reports come here, not into a session of their own
         say(f"Looping {words}: {task[:160]}. Each run is unattended and read-only, and reports here only when "
-            "there is something to say. It runs while CodeMonkey is running. End it with /loop stop.")
+            "there is something to say. It runs while Comet is running. End it with /loop stop.")
 
     def _turn_so_far(self, full_text: str, reply: str) -> List[Dict]:
         """The conversation to carry on from within this turn: everything the model was sent, its tool
@@ -3125,6 +3126,9 @@ class WebApp:
         )
         self.webui_dir = os.path.join(self.workspace, "webui")
         os.makedirs(self.webui_dir, exist_ok=True)
+        self.game_studio = GameStudioService(
+            _APP_ROOT, os.path.join(self.webui_dir, "game-studio.log")
+        )
         self.settings_path = os.path.join(self.webui_dir, "settings.json")
         # Providers added in Settings > Models, and their keys (in the system's key store).
         self.providers = Providers(self)
@@ -3139,8 +3143,8 @@ class WebApp:
         self.modelsetup = ModelSetup(self)   # Set up a model: what is here, what fits, the steps
         from .autostart import Autostart
 
-        self.autostart = Autostart(self)   # model servers that start when CodeMonkey opens
-        self.updates = Updates(self, _APP_ROOT)   # is there a newer CodeMonkey (at the link the builder set)
+        self.autostart = Autostart(self)   # model servers that start when Comet opens
+        self.updates = Updates(self, _APP_ROOT)   # is there a newer Comet (at the link the builder set)
         # One database for sessions, the activity ledger and memory claims.
         self.store = Store(os.path.join(self.webui_dir, "codemonkey.db"))
         claim_memory.import_legacy(self.store, self.memory.memory_file)
@@ -3174,11 +3178,15 @@ class WebApp:
         from .bench import Bench
 
         self.bench = Bench(self)
+        from .freellmapi_server import FreellmapiServer
+
+        self.freellmapi = FreellmapiServer(self)
         from .trial import Trial
 
         self.trial = Trial(self)
         self.breaker = Breaker()   # which models failed a moment ago, for everything in the app
         self.settings = self._load_settings()
+
         self.sessions: Dict[str, WebSession] = {}
         self._lock = threading.RLock()
         self._prune_empty_sessions()
@@ -3188,6 +3196,23 @@ class WebApp:
         from .codeknow import CodeKnowledge
 
         self.codeknow = CodeKnowledge(self)   # SDK headers on this computer, for C/C++ (built by serve())
+
+    def get_freellmapi_catalog(self) -> Dict[str, Any]:
+        """Get freellmapi catalog by delegating to providers."""
+        return self.providers.get_freellmapi_catalog("freellmapi")
+
+    def post_freellmapi_action(self, action: str) -> Dict[str, Any]:
+        """Handle freellmapi start/stop actions from API."""
+        if action == "start":
+            return self.freellmapi.start()
+        elif action == "stop":
+            return self.freellmapi.stop()
+        elif action == "restart":
+            return self.freellmapi.restart()
+        elif action == "status":
+            return self.freellmapi.status()
+        else:
+            return {"state": "error", "error": f"Unknown action: {action}"}
 
     # ------------------------------------------------------ settings ---
 

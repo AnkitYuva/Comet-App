@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, keep.js: the page comes back the way it was after CodeMonkey closes, crashes or
+/* Comet page, keep.js: the page comes back the way it was after Comet closes, crashes or
    is forced shut: the session that was open, what was typed but not sent (per session), the pane
    beside the chat, and where the conversation was scrolled to. All of it is kept in this window's
    own storage as it changes, so nothing has to be saved "on the way out". The conversation itself

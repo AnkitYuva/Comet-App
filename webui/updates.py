@@ -1,4 +1,4 @@
-"""Is there a newer CodeMonkey? Asked of a small file at a link the person who builds it controls.
+"""Is there a newer Comet? Asked of a small file at a link the person who builds it controls.
 
 The file is either just a version ("0.4.4") or JSON:
 
@@ -182,7 +182,7 @@ class Updates:
 
 
 def _fetch(url: str) -> str:
-    headers = {"User-Agent": "CodeMonkey update check"}
+    headers = {"User-Agent": "Comet update check"}
     if url.startswith("https://api.github.com/"):
         headers["Accept"] = "application/vnd.github+json"
     req = urllib.request.Request(url, headers=headers)

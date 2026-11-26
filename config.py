@@ -1,4 +1,4 @@
-"""Configuration loading for CodeMonkey.
+"""Configuration loading for Comet.
 
 API keys come from environment variables or, for keys entered in the app,
 from Windows Credential Manager (see keystore.py). They are never read from
@@ -13,8 +13,8 @@ from dataclasses import dataclass, field
 import keystore
 import mini_yaml
 
-API_KEY_ENV_VAR = "CODEMONKEY_API_KEY"
-LEGACY_KEY_ENV_VAR = "PERSONAL_AGENT_API_KEY"   # the name before CodeMonkey had its own; still read
+API_KEY_ENV_VAR = "COMET_API_KEY"
+LEGACY_KEY_ENV_VAR = "PERSONAL_AGENT_API_KEY"   # the name before Comet had its own; still read
 
 
 @dataclass
@@ -35,13 +35,19 @@ class Config:
     # Provider-agnostic model config (OpenCode pattern): `provider` names an
     # entry in `providers`; each entry may set base_url, api_key_env, and a
     # models list. Unset keys fall back to the top-level base_url and the
-    # default CODEMONKEY_API_KEY env var.
+    # default COMET_API_KEY env var.
     provider: str = "default"
     providers: dict = field(default_factory=dict)
     # Context management (see context/): automatic compaction of long
     # sessions. Keys: enabled (default True), max_chars, keep_recent_chars,
     # chunk_chars.
     context: dict = field(default_factory=dict)
+    # freellmapi proxy settings
+    freellmapi: dict = field(default_factory=dict)
+    # Local runner configs (Ollama, LM Studio, llama-server)
+    local_runners: dict = field(default_factory=dict)
+    # Voice settings
+    voice: dict = field(default_factory=dict)
 
 
 def load_config(path: str = "config.yaml") -> Config:

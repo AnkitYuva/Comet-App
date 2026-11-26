@@ -32,8 +32,8 @@ def test_create_merge_conflict_discard():
         repo, g = _repo(tmp)
         wt = Worktrees(os.path.join(tmp, "ws"))
         e = wt.create(os.path.join(repo, "src"), "Fix bug")
-        assert e["branch"] == "codemonkey/fix-bug" and e["folder"].endswith(os.path.join("fix-bug", "src"))
-        assert wt.containing(e["folder"])["branch"] == "codemonkey/fix-bug"
+        assert e["branch"] == "comet/fix-bug" and e["folder"].endswith(os.path.join("fix-bug", "src"))
+        assert wt.containing(e["folder"])["branch"] == "comet/fix-bug"
         # the same folder by its long or its short name (C:\Users\RUNNER~1)
         same = lambda a, b: os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))  # noqa: E731
         assert same(wt.back_in_repo(e, e["folder"]), os.path.join(repo, "src"))
@@ -48,7 +48,7 @@ def test_create_merge_conflict_discard():
         assert not os.path.isdir(e["path"]) and wt.listing() == []
 
         e2 = wt.create(repo, "fix bug")
-        assert e2["branch"] == "codemonkey/fix-bug-2" or e2["branch"] == "codemonkey/fix-bug"
+        assert e2["branch"] == "comet/fix-bug-2" or e2["branch"] == "comet/fix-bug"
         with open(os.path.join(e2["path"], "src", "a.txt"), "w") as fh:
             fh.write("branch\n")
         wt.commit_all(wt.get(e2["path"]), "b")

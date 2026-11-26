@@ -1,0 +1,136 @@
+# Project archives
+
+A project archive is a ZIP file that moves one project to another computer or
+keeps a copy outside Comet's data folder. **Export project** in a project
+card's menu saves one for any project type. **Export project** in an open
+project's name menu uses the same archive format and export service, after
+saving the editors' changes. Selecting several projects on the Projects page
+(a cover's checkbox, or ⌘/Ctrl- or Shift-click) offers **Export** and
+**Remove** for all of them; Export saves one archive per project.
+**Import project ZIP** in the Projects page's **New project** menu creates a
+new project from it. You can also drag one ZIP archive onto the Projects page. Both entry points use the
+same import checks. Import one archive at a time.
+
+Start with `src/daemon/project-archive.ts`, `src/shared/project-archive.ts`
+and `src/renderer/project-card.tsx`. The focused suites are
+`test/project-archive.test.ts`, `test/project-archive-assets.test.ts` and
+`test/project-archive-ui.test.tsx`.
+
+## Layout
+
+An archive holds the project folder as it is, so unpacking it gives a folder
+that opens as the project. Comet's own files are in its `.comet/`
+folder, described in [runtime persistence](runtime.md#persistence):
+
+| Entry                             | Contents                                                       |
+| --------------------------------- | -------------------------------------------------------------- |
+| `comet.json`                   | The project's type and plugins, as in the folder.              |
+| `.comet/settings.json`         | The project's name and settings, as the project has them now.  |
+| `.comet/cover.webp`, …         | The cover, frozen cover, cover mode and logo, when it has them. |
+| `.comet/local/cover-auto.webp` | The last automatic cover, so the imported project has a cover. |
+| everything else                   | The project's files.                                           |
+
+The settings file looks like this:
+
+```json
+{
+  "version": 1,
+  "name": "Moon Garden",
+  "kind": "web-game",
+  "mediaModelDefaults": {
+    "image": { "provider": "openai", "id": "gpt-image-1" }
+  }
+}
+```
+
+It holds the name, preview and run settings, media model defaults and
+appearance: the keys listed in `PROJECT_SETTING_KEYS`. A key is present only
+when the project sets it. The type is the one `comet.json` names. `kind`
+names the app's type where that file doesn't tell it: `web-game` or
+`asset-canvas`, which it calls `general` (no `kind` is a General project), and
+`plugin` or `godot-game` for a plugin's workspace or a Godot project from
+before Godot was a plugin, which it can't name. A plugin's type comes
+from `comet.json` too; until the app reads the version it pins, the
+imported project runs outside Comet.
+
+### Archives of the first version
+
+Archives made before this layout are still imported. They hold a manifest,
+`comet-project.json`, with `format: "comet-project"`, `version: 1`, the
+same settings and the type (`type`, `pluginType`) under `project`, and
+`cover.mode`; an `comet.json` in the workspace names the type instead; the workspace below
+`workspace/`; and the cover and logo as `cover.webp` and `logo.webp` at the
+root. An older Comet cannot import an archive of the current layout.
+
+## What an export leaves out
+
+- Dependencies and version control wherever they are: `node_modules` and
+  `.git`.
+- Build output and caches at the workspace root: `dist`, `build`, `out` and
+  `.godot`. A game's own `levels/build/` stays.
+- Comet's files for this computer, apart from the automatic cover, plugin
+  builds and the Canvas job queue at the workspace root: `.comet/local`,
+  `.comet/build` and `canvas/jobs.json`.
+- Environment files wherever they are: every name starting with `.env`.
+- Symbolic links.
+- Conversations, checkpoints and publish information, which live outside the
+  workspace and hold absolute paths or belong to an account.
+
+The rest of `.comet/`, such as `.comet/assets.json` and
+`.comet/asset-previews`, is kept so asset prompts and previews travel with
+the assets. An archive from an older Comet keeps them in `.data/`; they
+move into `.comet/` on import. `.gitignore`
+files do not change what is exported.
+
+An Interactive Story's graph can point at Library assets outside the
+workspace. Each one is copied to `assets/library/` and `graph.json`
+points at the copy. Export fails
+with the asset's name when one is missing from the Library, and while the
+project's agent is working. It also fails, before anything is downloaded, when
+the archive would exceed the import limits described below.
+
+Export counts every file's extracted contents, including the settings and the
+rewritten story graph. It then writes the ZIP to a temporary file while counting
+its actual bytes, including ZIP headers and compression overhead. Both size
+checks finish before a download starts. The completed file streams to the
+response and is removed after the download finishes or is cancelled. Export
+requires temporary disk space for the ZIP; it does not hold the archive in memory.
+The desktop app and browser still collect the download before saving it.
+
+## Import
+
+`POST /projects/import` takes the archive as the request body with the
+content type `application/vnd.comet.project-archive`. The upload streams to
+a staging folder next to the projects, so large archives are not held in
+memory. Import then works like **Duplicate**:
+
+- the project gets a new id and is stored in Comet's data folder;
+- publish information is never imported;
+- Canvas generation history in `canvas/jobs.json` is bound to the new id;
+- an Interactive Story gets the current agent instructions and schemas;
+- the cover is restored with its mode; one that is too large or not a WebP
+  image is dropped, and the next automatic capture replaces it;
+- the logo is restored when `appearance.logo` names one; when it is missing,
+  too large or not a WebP image, the project shows its icon instead;
+- preview readiness is checked again.
+
+Settings pass the same checks as saved project settings, and an
+`comet.json` that can't be read is refused. An archive with a newer
+settings or manifest version asks for an Comet update. If any step fails, nothing
+of the import remains; a staging folder left by a crash is removed on the next
+start.
+
+Extraction rejects paths with `..` segments, absolute paths, drive letters
+and symbolic links, and creates every file exclusively. An archive
+may hold up to 200,000 entries and 10 GB, counted for the upload and for the
+extracted files. Version control and dependencies inside an archive are
+skipped, as are `.comet/local` and `.comet/build` apart from the
+automatic cover. Other files, such as a hand-made archive's
+`canvas/jobs.json` or `.env`, are imported as they are.
+
+### Interactive Story project files
+
+Earlier versions export only Interactive Stories, from Story settings →
+**Export project**. Those ZIP files have neither a manifest nor
+`.comet/settings.json`, and hold `graph.json` at their root. They import as an Interactive Story named after the file; the
+renderer passes the name as `?name=`.

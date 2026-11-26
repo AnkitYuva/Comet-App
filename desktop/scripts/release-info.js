@@ -1,4 +1,4 @@
-// The release file copies of CodeMonkey check for new versions (webui/updates.py):
+// The release file copies of Comet check for new versions (webui/updates.py):
 // dist/latest.json, for this version. Upload it (and the new downloads) where update-link.txt points.
 //
 //   npm run release-info -- --notes "What changed" [--page <link to the downloads folder>]
@@ -30,7 +30,7 @@ const info = {
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(info, null, 2) + "\n");
 
-const files = fs.readdirSync(path.dirname(out)).filter((f) => f.startsWith(`CodeMonkey-${version}-`));
+const files = fs.readdirSync(path.dirname(out)).filter((f) => f.startsWith(`Comet-${version}-`));
 console.log(`Wrote ${out} for ${version}.`);
 if (files.length) console.log("This version's downloads:\n  " + files.join("\n  "));
 const empty = Object.keys(downloads).filter((k) => !downloads[k]);

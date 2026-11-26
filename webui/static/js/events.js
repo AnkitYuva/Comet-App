@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, events.js: The live event stream from the server.
+/* Comet page, events.js: The live event stream from the server.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- live events (SSE) ---------------- */
@@ -188,7 +188,7 @@ function openAppEvents() {
         if (S.status[d.id] === "working" && d.status === "idle") {
           markReady(d.id, true);
           var done = sessionEntry(d.id);
-          notify("CodeMonkey finished", (done && done.title) || "A session finished", { anyway: true, open: d.id });
+          notify("Comet finished", (done && done.title) || "A session finished", { anyway: true, open: d.id });
         }
         S.status[d.id] = d.status; renderSessions();
       }
@@ -350,7 +350,7 @@ function handleEvent(type, d) {
       finishWork(d.elapsed_ms);
       finishReply();
       if (S.turn && S.turn.reply && !(typeof CALL !== "undefined" && CALL.on)) speakReply(S.turn.reply._text || (S.turn.reply.querySelector(".md") || {}).innerText || "");
-      if (S.snap) notify("CodeMonkey finished", S.snap.title);
+      if (S.snap) notify("Comet finished", S.snap.title);
       var ended = S.turn;
       S.turn = null;
       setStatus(S.status[S.current] === "error" ? "error" : "idle");

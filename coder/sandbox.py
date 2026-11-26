@@ -1,5 +1,5 @@
 """The command sandbox: guard rails around the commands the agent runs (bash, process_start,
-test_focus). Your own hooks and CodeMonkey's internal checks are not affected.
+test_focus). Your own hooks and Comet's internal checks are not affected.
 
 Levels (Settings > Permissions, config.yaml coder.sandbox, or headless --sandbox):
 
@@ -35,7 +35,7 @@ import tempfile
 from typing import Callable, Dict, List, Optional
 
 LEVELS = ("off", "guarded", "strict")
-_source: Callable[[], str] = lambda: os.environ.get("CODEMONKEY_SANDBOX", "off")   # noqa: E731
+_source: Callable[[], str] = lambda: os.environ.get("COMET_SANDBOX", "off")   # noqa: E731
 
 _CHAIN = re.compile(r"&&|\|\||;|\n|(?<![|])\|(?![|])")
 _DANGER = [
@@ -154,12 +154,12 @@ def environment(at: Optional[str] = None) -> Optional[Dict[str, str]]:
     """The environment a command runs with at this level (None: unchanged)."""
     if (at or level()) != "strict":
         return None
-    env = {k: v for k, v in os.environ.items()   # CODEMONKEY_* are settings ("monKEY"), not secrets
-           if k.upper() in _KEEP_ENV or k.upper().startswith("CODEMONKEY_") or not _SECRET_NAME.search(k)}
+    env = {k: v for k, v in os.environ.items()   # COMET_* are settings ("monKEY"), not secrets
+           if k.upper() in _KEEP_ENV or k.upper().startswith("COMET_") or not _SECRET_NAME.search(k)}
     dead = "http://127.0.0.1:9"
     env.update({"HTTP_PROXY": dead, "HTTPS_PROXY": dead, "ALL_PROXY": dead, "http_proxy": dead, "https_proxy": dead,
                 "all_proxy": dead, "NO_PROXY": "", "no_proxy": "", "npm_config_offline": "true", "PIP_NO_INDEX": "1",
-                "GIT_TERMINAL_PROMPT": "0", "CODEMONKEY_SANDBOX": "strict"})
+                "GIT_TERMINAL_PROMPT": "0", "COMET_SANDBOX": "strict"})
     return env
 
 

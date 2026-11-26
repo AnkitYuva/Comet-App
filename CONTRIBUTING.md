@@ -1,4 +1,4 @@
-# Helping with CodeMonkey
+# Helping with Comet
 
 Thanks for wanting to help. Bug reports and ideas are welcome as issues; code is welcome as pull
 requests.
@@ -34,5 +34,5 @@ The README's "How it is put together" table is the map. The app's page lives in 
 
 ## License
 
-CodeMonkey is public domain under the Unlicense. By sending a change you agree it is released the
+Comet is public domain under the Unlicense. By sending a change you agree it is released the
 same way.

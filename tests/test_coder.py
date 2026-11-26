@@ -472,13 +472,13 @@ def test_provider_config_resolution():
     # unknown provider -> falls back to top-level base_url + default key
     cfg3 = Config(workspace=cfg.workspace, provider="nope",
                   base_url="http://fallback:1/v1")
-    old = {k: os.environ.pop(k, None) for k in ("CODEMONKEY_API_KEY", "PERSONAL_AGENT_API_KEY")}
+    old = {k: os.environ.pop(k, None) for k in ("COMET_API_KEY", "PERSONAL_AGENT_API_KEY")}
     try:
         try:
             resolve_model_endpoint(cfg3)
             raise AssertionError("expected RuntimeError for missing key")
         except RuntimeError as exc:
-            assert "CODEMONKEY_API_KEY" in str(exc), exc
+            assert "COMET_API_KEY" in str(exc), exc
         os.environ["PERSONAL_AGENT_API_KEY"] = "sk-old-name"   # the old name still works
         assert resolve_model_endpoint(cfg3)[1] == "sk-old-name"
     finally:

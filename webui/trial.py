@@ -1,4 +1,4 @@
-"""The agent trial: a model doing real work through the whole of CodeMonkey, scored by the result.
+"""The agent trial: a model doing real work through the whole of Comet, scored by the result.
 
 The check (bench.py) asks a model single questions. This gives it tasks: a small project in a
 temporary folder, a request in plain words, the real tools, the real gates. Each task is scored
@@ -107,7 +107,7 @@ TASKS: List[Dict[str, Any]] = [
 # Each task takes a copy of an open-source project, empties one function (signature and docstring
 # stay) and asks for it to be written. It is solved when the project's whole test suite passes.
 # Small local models (7B and 14B) solved 1 of these 6. The projects are looked for in a folder of
-# checkouts (CODEMONKEY_TRIAL_REPOS); without them the hard set is not offered.
+# checkouts (COMET_TRIAL_REPOS); without them the hard set is not offered.
 HARD: List[Dict[str, Any]] = [
     {"id": "underscore", "repo": "inflection", "module": "inflection/__init__.py", "func": "underscore"},
     {"id": "transliterate", "repo": "inflection", "module": "inflection/__init__.py", "func": "transliterate"},
@@ -120,7 +120,7 @@ _SUITE = {"inflection": ["-m", "pytest", "-q"], "humanize": ["-m", "pytest", "-q
 
 
 def repos_dir() -> str:
-    candidate = os.environ.get("CODEMONKEY_TRIAL_REPOS", "")
+    candidate = os.environ.get("COMET_TRIAL_REPOS", "")
     return candidate if candidate and os.path.isdir(candidate) else ""
 
 

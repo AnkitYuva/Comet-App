@@ -149,7 +149,7 @@ class Setup:
         os.makedirs(os.path.dirname(dest) if item["kind"] == "file" else os.path.dirname(dest.rstrip("/\\")), exist_ok=True)
         part = (dest if item["kind"] == "file" else dest.rstrip("/\\") + "-download") + ".part"
         digest = hashlib.sha256()
-        req = urllib.request.Request(item["url"], headers={"User-Agent": "CodeMonkey speech setup"})
+        req = urllib.request.Request(item["url"], headers={"User-Agent": "Comet speech setup"})
         try:
             with urllib.request.urlopen(req, timeout=60) as resp, open(part, "wb") as fh:
                 while True:

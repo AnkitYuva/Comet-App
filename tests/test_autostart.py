@@ -1,4 +1,4 @@
-"""Model servers that start with CodeMonkey (webui/autostart.py), with a small pretend server."""
+"""Model servers that start with Comet (webui/autostart.py), with a small pretend server."""
 
 import os
 import socket

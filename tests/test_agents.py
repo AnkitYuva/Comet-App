@@ -21,10 +21,10 @@ def test_definitions_and_sources():
     with tempfile.TemporaryDirectory() as tmp:
         mine, proj = os.path.join(tmp, "agents"), os.path.join(tmp, "proj")
         os.makedirs(mine)
-        os.makedirs(os.path.join(proj, ".codemonkey", "agents"))
+        os.makedirs(os.path.join(proj, ".comet", "agents"))
         with open(os.path.join(mine, "a.md"), "w") as fh:
             fh.write("---\nname: a\ndescription: mine\n---\nmine")
-        with open(os.path.join(proj, ".codemonkey", "agents", "a.md"), "w") as fh:
+        with open(os.path.join(proj, ".comet", "agents", "a.md"), "w") as fh:
             fh.write("---\nname: a\ndescription: theirs\n---\nproject's")
         found = load_all(mine, proj)
         assert found["a"].description == "theirs" and found["a"].origin == "project"   # the project's wins
@@ -43,7 +43,7 @@ def test_a_helper_runs_as_a_named_agent():
         saved = app.save_agent({"name": "auditor", "description": "Audits.", "tools": "read, grep",
                                 "prompt": "Audit carefully.", "max_steps": 3, "scope": "project",
                                 "project_dir": tmp})
-        assert os.path.isfile(os.path.join(tmp, ".codemonkey", "agents", "auditor.md")) and saved["max_steps"] == 3
+        assert os.path.isfile(os.path.join(tmp, ".comet", "agents", "auditor.md")) and saved["max_steps"] == 3
         session = app.create_session(tmp)
         session.settings["permission_mode"] = "auto"   # starting a helper asks by default
         assert "auditor: Audits." in session.loop.registry.get("subagent_spawn").description

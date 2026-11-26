@@ -20,7 +20,7 @@ Sharp edges:
   sent (webui/app.py gives a session's turns the session's id). It takes a
   history that starts inside what it already holds as a continuation, but one
   that differs from it (a summary in place of older messages) makes it start
-  over, so CodeMonkey sends the recent messages (``max_history_chars``) and
+  over, so Comet sends the recent messages (``max_history_chars``) and
   does not summarise for it.
 - Do not trust the advertised multi-million-token ``max_model_len`` for latency
   planning: what the model reads per request is KeSSie's window.

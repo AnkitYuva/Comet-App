@@ -1,4 +1,4 @@
-"""Opening CodeMonkey on your phone, without typing a long link.
+"""Opening Comet on your phone, without typing a long link.
 
 Switched on in Settings (or by starting with --host 0.0.0.0). The app then also listens on this
 computer's address on the local network. A device that is not this computer gets nothing until
@@ -57,7 +57,7 @@ class Phone:
         return self.bound_all or self.server is not None
 
     def anywhere(self) -> str:
-        """The Tailscale https address when CodeMonkey is served there (anywhere.py), else ""."""
+        """The Tailscale https address when Comet is served there (anywhere.py), else ""."""
         place = getattr(self.app, "anywhere", None)
         return f"https://{place.host}" if place is not None and place.on and place.host else ""
 

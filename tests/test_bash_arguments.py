@@ -7,7 +7,7 @@ the model actually sent, so a call carrying just ``timeout`` lost ``cmd`` and fa
     ERROR: bad arguments for tool 'bash': ... run_bash() missing 1 required positional
     argument: 'cmd'
 
-Six of those are recorded in agent-workspace/webui/codemonkey.db. Run: python tests/test_bash_arguments.py
+Six of those are recorded in agent-workspace/webui/comet.db. Run: python tests/test_bash_arguments.py
 """
 import os
 import sys

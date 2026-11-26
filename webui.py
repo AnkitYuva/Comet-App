@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CodeMonkey: the app's server and page.
+"""Comet: the app's server and page.
 
 Original clean-room implementation (no frameworks, stdlib only).
 
@@ -14,7 +14,7 @@ import os
 import sys
 
 if sys.version_info < (3, 10):
-    sys.exit("CodeMonkey needs Python 3.10 or newer; this is %d.%d." % sys.version_info[:2])
+    sys.exit("Comet needs Python 3.10 or newer; this is %d.%d." % sys.version_info[:2])
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 

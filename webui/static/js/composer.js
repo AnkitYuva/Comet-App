@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, composer.js: The message box.
+/* Comet page, composer.js: The message box.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- composer ---------------- */
@@ -119,7 +119,7 @@ var BUILTIN_COMMANDS = [
   ["agents", "List the agents you can hand work to"],
   ["init", "Write or improve this project's AGENTS.md from what it really does"],
   ["kernel", "Open the Logic lab"],
-  ["remote-control", "Use CodeMonkey from your phone: QR code, pairing code, switch"],
+  ["remote-control", "Use Comet from your phone: QR code, pairing code, switch"],
   ["loop", "Repeat a check into this conversation: /loop 10m <what to check>; /loop stop ends it"],
   ["rewind", "Go back to before one of your messages, or fork from one"],
   ["review", "Review the uncommitted changes (or a branch: /review feature-x)"],

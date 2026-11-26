@@ -1,4 +1,4 @@
-"""The language knowledge base (codekb/) inside CodeMonkey.
+"""The language knowledge base (codekb/) inside Comet.
 
 One per app. The packs are built from the SDK headers and compilers already on this computer, in the
 background when the app starts (a quick check when nothing changed), into the workspace's codekb

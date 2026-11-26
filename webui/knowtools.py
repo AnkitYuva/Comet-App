@@ -1,4 +1,4 @@
-"""Tools over what CodeMonkey knows for certain: the code knowledge base (codekb/) and the kernel.
+"""Tools over what Comet knows for certain: the code knowledge base (codekb/) and the kernel.
 
 One definition per tool, used two ways: as the agent's tools in a session (whatever model drives
 it), and served over MCP by knowmcp.py to any other MCP client. Every tool only

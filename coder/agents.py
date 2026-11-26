@@ -17,8 +17,8 @@ stands for the tools that only look. Left out, the agent gets every tool a helpe
 can never start helpers of its own.
 
 Where they come from, later ones replacing earlier ones of the same name:
-  agents/ next to CodeMonkey (built in, and yours), plugins' agents/, and the project's
-  .codemonkey/agents/ (shared with whoever works on the project).
+  agents/ next to Comet (built in, and yours), plugins' agents/, and the project's
+  .comet/agents/ (shared with whoever works on the project).
 """
 
 from __future__ import annotations
@@ -120,7 +120,7 @@ def load_all(app_dir: str, project_dir: str = "", extra: Iterable[tuple] = ()) -
     found: Dict[str, AgentDef] = {}
     sources = [(app_dir, "yours")] + list(extra)
     if project_dir:
-        sources.append((os.path.join(project_dir, ".codemonkey", "agents"), "project"))
+        sources.append((os.path.join(project_dir, ".comet", "agents"), "project"))
     for folder, origin in sources:
         for agent in load_dir(folder, origin):
             if origin == "yours" and agent.extra.get("builtin"):

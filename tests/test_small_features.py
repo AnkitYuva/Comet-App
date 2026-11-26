@@ -42,8 +42,8 @@ def test_reply_styles_reach_the_system_prompt():
     from test_webui import start_server
 
     with tempfile.TemporaryDirectory() as tmp:
-        os.makedirs(os.path.join(tmp, ".codemonkey", "styles"))
-        with open(os.path.join(tmp, ".codemonkey", "styles", "pirate.md"), "w") as fh:
+        os.makedirs(os.path.join(tmp, ".comet", "styles"))
+        with open(os.path.join(tmp, ".comet", "styles", "pirate.md"), "w") as fh:
             fh.write("---\nname: pirate\ndescription: Arr.\n---\nTalk like a pirate.")
         styles = load(os.path.join(tmp, "none"), tmp)
         assert set(BUILT_IN) <= set(styles) and styles["pirate"]["origin"] == "project"

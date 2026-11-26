@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, sessions.js: The sessions list and opening a session.
+/* Comet page, sessions.js: The sessions list and opening a session.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- sessions panel ---------------- */
@@ -194,7 +194,7 @@ function newSession() {
   resetView();
   resetAgentBrowser();
   setSessionTitle("");
-  document.title = "CodeMonkey";
+  document.title = "Comet";
   showHello(true);
   renderSessions(); renderPickers(); updateCtx();
   document.body.classList.remove("nav-open");
@@ -247,7 +247,7 @@ function renderHome() {
   var box = $("home-list");
   if (!box) return;
   box.innerHTML = "";
-  $("home-hi").textContent = S.list.length ? "Welcome back" : "Welcome to CodeMonkey";
+  $("home-hi").textContent = S.list.length ? "Welcome back" : "Welcome to Comet";
   if (S.available === undefined) {   // the Get started card needs to know whether a model is connected
     S.available = null;
     api("GET", "/api/models/available").then(function (live) { S.available = live; renderHome(); })
@@ -310,7 +310,7 @@ function openSession(id) {
       // pick the stream up exactly where the record ends, so nothing falls between the two
       SYNC.seq = hist.seq || 0;
       openEvents(id, SYNC.seq);
-      restoreScroll(id); restorePane();   // as it was before CodeMonkey closed (keep.js)
+      restoreScroll(id); restorePane();   // as it was before Comet closed (keep.js)
     });
   }).catch(function (err) {
     if (S.current !== id) return;
@@ -332,7 +332,7 @@ function applySnapshot(snap) {
   S.processes = snap.processes || [];
   renderBackground();
   setSessionTitle(snap.title === "New session" ? "" : snap.title);
-  document.title = snap.title && snap.title !== "New session" ? snap.title + " · CodeMonkey" : "CodeMonkey";
+  document.title = snap.title || "Comet";
   var entry = sessionEntry(snap.id);
   if (entry) { entry.title = snap.title; entry.project_dir = snap.project_dir; }
   renderSessions(); renderTodos(); renderPickers(); updateCtx();

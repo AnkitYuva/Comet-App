@@ -1,4 +1,4 @@
-"""Report a problem: one zip a friend can send to whoever gave them CodeMonkey.
+"""Report a problem: one zip a friend can send to whoever gave them Comet.
 
 What it holds: what they wrote, the version and this computer, the settings, which model servers
 are set up (never a key), what the server printed lately, the page's own errors, and (only if they
@@ -133,7 +133,7 @@ def build(app: Any, note: str, page: Dict[str, Any], session: Optional[Any] = No
     now = datetime.datetime.now()
     mem, gpu = machine.memory(), machine.gpu() or {}
     lines = [
-        "CodeMonkey problem report",
+        "Comet problem report",
         "Made: " + now.isoformat(timespec="seconds"),
         "",
         "What happened (in their words):",
@@ -179,4 +179,4 @@ def build(app: Any, note: str, page: Dict[str, Any], session: Optional[Any] = No
 
 
 def file_name() -> str:
-    return "CodeMonkey-report-" + datetime.datetime.now().strftime("%Y-%m-%d-%H%M") + ".zip"
+    return "Comet-report-" + datetime.datetime.now().strftime("%Y-%m-%d-%H%M") + ".zip"

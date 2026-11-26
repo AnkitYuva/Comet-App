@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, welcome.js: the first five minutes.
+/* Comet page, welcome.js: the first five minutes.
    On the start screen, until it is all done: connect an AI (a key pasted in, or a model on this
    computer), pick a folder, and a first task to try. And when a message is sent with no model
    connected, the same "connect an AI" card instead of an error. */
@@ -123,12 +123,12 @@ function welcomeCard(box) {
   var model = connected ? ((S.settings && S.settings.default_model) || "a model") : "";
   step(1, connected, connected ? "An AI is connected" : "Connect an AI",
     connected ? "Using " + model + ". Change it any time from the model menu under the message box."
-      : "CodeMonkey needs an AI model to talk to. Pick a service and paste its key, or run one on this computer.",
+      : "Comet needs an AI model to talk to. Pick a service and paste its key, or run one on this computer.",
     connectChoices(function () { renderHome(); }));
   var pick = h("div", "btnrow");
   pick.appendChild(button("Choose a folder", function () { openBrowse(""); }, connected ? "primary" : ""));
   step(2, folderSet, folderSet ? "Working in " + folderName(folder) : "Pick a project folder",
-    folderSet ? "" : "The folder with your code, or an empty one for something new. CodeMonkey only changes files inside it.",
+    folderSet ? "" : "The folder with your code, or an empty one for something new. Comet only changes files inside it.",
     pick);
   var tasks = h("div", "wtasks");
   FIRST_TASKS.forEach(function (t) {

@@ -1,22 +1,142 @@
 {
-  "name": "codemonkey-desktop",
-  "productName": "CodeMonkey",
+  "name": "comet-desktop",
+  "productName": "Comet",
   "version": "0.0.5",
-  "description": "CodeMonkey in its own window: starts the Python web UI and shows it in Electron.",
+  "description": "Comet in its own window: starts the Python web UI and shows it in Electron.",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "icon": "electron scripts/make-icon.js",
-    "package": "electron-packager . CodeMonkey --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=build/icon.ico --win32metadata.FileDescription=CodeMonkey --win32metadata.ProductName=CodeMonkey --ignore=^/dist --ignore=^/scripts --ignore=^/installer.nsi --ignore=^/unix",
+    "package": "electron-packager . Comet --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=build/icon.ico --win32metadata.FileDescription=Comet --win32metadata.ProductName=Comet --ignore=^/dist --ignore=^/scripts --ignore=^/installer.nsi --ignore=^/unix",
     "installer": "npm run package && node scripts/make-installer.js",
     "release": "npm version patch --no-git-tag-version && npm run installer",
     "standalone": "npm run package && node scripts/make-standalone.js",
+    "standalone:freellmapi": "npm run package && node scripts/make-standalone-freellmapi.js",
     "unix": "node scripts/make-unix.js",
-    "release-info": "node scripts/release-info.js"
+    "release-info": "node scripts/release-info.js",
+    "build:frontend": "vite build --outDir webui/dist --empty-out-dir",
+    "copy:frontend": "xcopy /E /Y /I C:\\Users\\ankit\\Downloads\\Newww\\Comet\\webui\\dist\\* C:\\Users\\ankit\\Downloads\\Newww\\Comet\\desktop\\static\\frontend\\",
+    "build:win": "electron-builder --win --x64 --config electron-builder.yml",
+    "build:win:portable": "electron-builder --win portable --x64 --config electron-builder.yml",
+    "build:win:nsis": "electron-builder --win nsis --x64 --config electron-builder.yml",
+    "build:all": "electron-builder --win --x64 --config electron-builder.yml --publish=never",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "build": {
+    "appId": "com.comet.app",
+    "productName": "Comet",
+    "copyright": "Copyright © 2025 Comet Contributors",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "**/*",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/*.d.ts",
+      "!**/node_modules/.bin",
+      "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj}",
+      "!.editorconfig",
+      "!**/._*",
+      "!**/{.DS_Store,.git,.hg,.svn,CVS,RCS,SCCS,.gitignore,.gitattributes}",
+      "!**/{__pycache__,thumbs.db,.flowconfig,.idea,.vs,.nyc_output}",
+      "!**/{appveyor.yml,.travis.yml,circle.yml}",
+      "!**/{npm-debug.log,yarn.lock,.yarn-integrity,.yarn-metadata.json}",
+      "!scripts/**",
+      "!installer.nsi",
+      "!unix/**",
+      "!src/**"
+    ],
+    "extraResources": [
+      {
+        "from": "python-embed",
+        "to": "python",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "nodejs-portable",
+        "to": "nodejs",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "llama-server",
+        "to": "llama-server",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "static/frontend",
+        "to": "static/frontend",
+        "filter": ["**/*"]
+      }
+    ],
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "python-embed",
+        "to": "python",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "nodejs-portable",
+        "to": "nodejs",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "llama-server",
+        "to": "llama-server",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "publisherName": "Comet Contributors",
+      "verifyUpdateCodeSignature": false,
+      "signAndEditExecutable": false,
+      "sign": "signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a $path",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Comet",
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "license": "build/license.txt",
+      "language": "1033",
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "include": "build/installer.nsh",
+      "warningsAsErrors": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-Windows-Portable.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "CometContributors",
+      "repo": "Comet"
+    }
   },
   "devDependencies": {
     "@electron/packager": "^20.3.0",
-    "electron": "^33.2.1"
+    "electron": "^33.2.1",
+    "electron-builder": "^24.13.3"
   }
 }

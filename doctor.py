@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doctor.py — latent-bug catcher for CodeMonkey.
+"""doctor.py — latent-bug catcher for Comet.
 
 Some bugs slip past the test suite: hooks silently bypassed by a wrapper
 that mirrored instead of delegating, a condensation policy made dead by an

@@ -1,11 +1,11 @@
-"""CodeMonkey's knowledge tools (webui/knowtools.py) as an MCP server, over stdio.
+"""Comet's knowledge tools (webui/knowtools.py) as an MCP server, over stdio.
 
-Any MCP client can use them: another CodeMonkey, Claude Code, an editor. Run:
+Any MCP client can use them: another Comet, Claude Code, an editor. Run:
 
     python -m webui.knowmcp [--project DIR] [--kb DIR]
 
 --project is the folder whose files the tools read (default: the current folder); --kb is where the
-packs are (default: CodeMonkey's agent-workspace/codekb, built by the app). Messages are JSON-RPC 2.0,
+packs are (default: Comet's agent-workspace/codekb, built by the app). Messages are JSON-RPC 2.0,
 one per line. Every tool only reads, except code_build, which is marked so a client asks before it
 runs.
 """
@@ -61,7 +61,7 @@ def serve(project: str, kb_home: str, stdin=sys.stdin, stdout=sys.stdout) -> Non
         if method == "initialize":
             reply(mid, {"protocolVersion": params.get("protocolVersion") or PROTOCOL,
                         "capabilities": {"tools": {"listChanged": False}},
-                        "serverInfo": {"name": "codemonkey-knowledge", "version": "0.3.0"},
+                        "serverInfo": {"name": "comet-knowledge", "version": "0.3.0"},
                         "instructions": ("Tools over what this computer knows for certain: C, C++ and assembly "
                                          "checked against the installed SDKs, compilers and assemblers, and the "
                                          "MSHMOE kernel. Look a name up before writing it; check and compile after.")})

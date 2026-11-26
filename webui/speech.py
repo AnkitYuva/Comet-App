@@ -31,9 +31,9 @@ _NOT_SPEECH = re.compile(r"^\s*([\[(][^\])]*[\])]\s*)+$")
 
 
 def speech_dir() -> str:
-    """CODEMONKEY_SPEECH, or the CodeMonkey folder in the user's local app data."""
-    return os.environ.get("CODEMONKEY_SPEECH") or os.path.join(
-        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "CodeMonkey", "speech")
+    """COMET_SPEECH, or the Comet folder in the user's local app data."""
+    return os.environ.get("COMET_SPEECH") or os.path.join(
+        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "Comet", "speech")
 
 
 def whisper_program() -> Optional[str]:
@@ -105,7 +105,7 @@ def kokoro_files() -> Optional[Tuple[str, str]]:
 def _kokoro():
     """Kokoro, loaded once and kept (a second or two to load; then a sentence takes a fraction of that).
 
-    The cache remembers which speech folder it was loaded from. Pointing CODEMONKEY_SPEECH
+    The cache remembers which speech folder it was loaded from. Pointing COMET_SPEECH
     somewhere else, or removing the folder, must not keep a voice that is no longer set up.
     """
     with _KOKORO["lock"]:

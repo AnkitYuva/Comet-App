@@ -44,10 +44,10 @@ def test_project_rules_and_the_session():
     from test_webui import start_server
 
     with tempfile.TemporaryDirectory() as tmp:
-        os.makedirs(os.path.join(tmp, ".codemonkey"))
-        with open(os.path.join(tmp, ".codemonkey", "settings.json"), "w") as fh:
+        os.makedirs(os.path.join(tmp, ".comet"))
+        with open(os.path.join(tmp, ".comet", "settings.json"), "w") as fh:
             json.dump({"permissions": {"deny": ["read(**/*.key)", "not a rule ((("]}}, fh)
-        with open(os.path.join(tmp, ".codemonkey", "settings.local.json"), "w") as fh:
+        with open(os.path.join(tmp, ".comet", "settings.local.json"), "w") as fh:
             json.dump({"permissions": {"allow": ["bash(make:*)"]}}, fh)
         assert project_rules(tmp) == {"deny": ["read(**/*.key)"], "ask": [], "allow": ["bash(make:*)"]}
         assert merged({"deny": ["a"]}, {"deny": ["a", "b"]})["deny"] == ["a", "b"]

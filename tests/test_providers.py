@@ -110,6 +110,50 @@ def test_added_servers_survive_a_restart():
     print("PASS test_added_servers_survive_a_restart")
 
 
+def test_local_and_freellmapi_routes_use_the_correct_methods():
+    keystore.use_memory()
+    with tempfile.TemporaryDirectory() as tmp:
+        app, server, base = start_server(tmp)
+        try:
+            app.providers.save_local(
+                "ollama", "ollama", "http://127.0.0.1:11434/v1", ["qwen2.5-coder:3b"])
+            freellmapi = app.providers.save_freellmapi("freellmapi", "http://127.0.0.1:3001/v1")
+            assert freellmapi["health_check_url"] == "http://127.0.0.1:3001/health"
+            app.providers.discover_local_providers = lambda: {
+                "ollama": {"runner": "ollama", "is_running": True, "models": ["qwen2.5-coder:3b"]}
+            }
+            app.providers.fetch_models = lambda name: ["qwen2.5-coder:3b"] if name == "ollama" else []
+            app.providers.health_check = lambda name: {"name": name, "healthy": True}
+            app.providers.get_freellmapi_catalog = lambda name: {
+                "models": [], "providers": {}, "count": 0, "error": "authorization required"
+            }
+            app.freellmapi.status = lambda: {"state": "stopped"}
+            started = []
+            app.freellmapi.start = lambda: started.append(True) or {"state": "running"}
+            pulled = []
+            app.providers._pull_ollama_model = lambda url, model: pulled.append((url, model)) or {
+                "status": "success", "model": model
+            }
+
+            assert http("GET", base + "/api/local-models/ollama/status")[1]["is_running"]
+            assert http("GET", base + "/api/providers/ollama/models")[1] == ["qwen2.5-coder:3b"]
+            assert http("GET", base + "/api/providers/ollama/health")[1]["healthy"]
+            assert http("GET", base + "/api/freellmapi/status")[1]["state"] == "stopped"
+            assert http("GET", base + "/api/freellmapi/catalog")[1]["error"] == "authorization required"
+            assert http("POST", base + "/api/freellmapi/sync")[1]["error"] == "authorization required"
+            assert http("POST", base + "/api/freellmapi/start")[1]["state"] == "running"
+            assert started == [True]
+            assert http("POST", base + "/api/local-models/ollama/pull", {"model": "qwen2.5-coder:7b"})[0] == 200
+            assert pulled == [("http://127.0.0.1:11434", "qwen2.5-coder:7b")]
+
+            assert http("GET", base + "/api/freellmapi/start")[0] == 404
+            assert http("DELETE", base + "/api/freellmapi/start")[0] == 405
+            assert started == [True]
+        finally:
+            server.shutdown()
+    print("PASS test_local_and_freellmapi_routes_use_the_correct_methods")
+
+
 # ------------------------------------------------------------ Claude adapter ---
 
 

@@ -1,7 +1,7 @@
 """Git worktrees: a session or an agent works on its own branch, in its own folder.
 
 Several agents changing one checkout step on each other. A worktree is a second working folder
-of the same repository on a branch of its own (``codemonkey/<name>``), made from where the
+of the same repository on a branch of its own (``comet/<name>``), made from where the
 repository is now: work there touches nothing in the main checkout until it is merged.
 
 Worktrees live under <workspace>/worktrees/<repo>/<name>; what each one is (its repository,
@@ -107,10 +107,10 @@ class Worktrees:
             datetime.datetime.now().strftime("%m%d-%H%M%S")
         with _LOCK:
             data = self._load()
-            branch, n = f"codemonkey/{slug}", 1
+            branch, n = f"comet/{slug}", 1
             while _git(repo, "rev-parse", "--verify", "--quiet", branch)[0] == 0:
                 n += 1
-                branch = f"codemonkey/{slug}-{n}"
+                branch = f"comet/{slug}-{n}"
             path = os.path.join(self.root, os.path.basename(repo), branch.split("/", 1)[1])
             os.makedirs(os.path.dirname(path), exist_ok=True)
             _must(repo, "worktree", "add", "-b", branch, path, "HEAD")
@@ -153,7 +153,7 @@ class Worktrees:
         _must(path, "add", "-A")
         if _git(path, "diff", "--cached", "--quiet")[0] == 0:
             return False
-        code, out = _git(path, "-c", "user.name=CodeMonkey", "-c", "user.email=codemonkey@localhost",
+        code, out = _git(path, "-c", "user.name=Comet", "-c", "user.email=comet@localhost",
                          "commit", "-m", message) if not _has_identity(path) else _git(path, "commit", "-m", message)
         if code != 0:
             raise WorktreeError("could not commit the worktree's changes: " + out[:300])
@@ -162,7 +162,7 @@ class Worktrees:
     def merge(self, path: str, message: str = "") -> Dict[str, Any]:
         entry = self.get(path)
         if entry is None:
-            raise WorktreeError("not a worktree CodeMonkey made")
+            raise WorktreeError("not a worktree Comet made")
         repo, branch, base = entry["repo"], entry["branch"], entry["base"]
         self.commit_all(entry, message or f"Work from {branch}")
         current = _must(repo, "rev-parse", "--abbrev-ref", "HEAD")
@@ -184,7 +184,7 @@ class Worktrees:
     def discard(self, path: str, keep_branch: bool = False) -> None:
         entry = self.get(path)
         if entry is None:
-            raise WorktreeError("not a worktree CodeMonkey made")
+            raise WorktreeError("not a worktree Comet made")
         repo = entry["repo"]
         code, out = _git(repo, "worktree", "remove", "--force", entry["path"])
         if code != 0 and os.path.isdir(entry["path"]):

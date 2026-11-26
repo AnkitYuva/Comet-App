@@ -14,7 +14,7 @@ code gate's test run, scheduled jobs):
    instead, so a command means the same on every system. ``shell_name()`` says which shell is in
    use, and the tool tells the model.
 
-Set CODEMONKEY_SHELL=system to keep the system's own shell.
+Set COMET_SHELL=system to keep the system's own shell.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def _git_bash() -> Optional[str]:
     if _LOOKED:
         return _BASH
     _LOOKED = True
-    if sys.platform != "win32" or os.environ.get("CODEMONKEY_SHELL", "").lower() == "system":
+    if sys.platform != "win32" or os.environ.get("COMET_SHELL", "").lower() == "system":
         return None
     candidates: List[str] = []
     for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LocalAppData")):

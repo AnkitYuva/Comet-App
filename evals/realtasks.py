@@ -1,8 +1,8 @@
-"""Real tasks, run the way CodeMonkey runs them, on a model server on this computer.
+"""Real tasks, run the way Comet runs them, on a model server on this computer.
 
 The model check in Settings (webui/bench.py) asks short questions. This asks for work: build a
 small package, fix a failing test, follow a traceback, rename across files, change one function
-in a long file. Each task runs in a throwaway folder through a real CodeMonkey session (the same
+in a long file. Each task runs in a throwaway folder through a real Comet session (the same
 prompt, tools and loop as the app), then is graded by tests the model never saw.
 
 What it records, per task: passed or not, seconds, tool calls, tool calls that failed, edits that
@@ -440,7 +440,7 @@ def _served_model(base_url: str) -> str:
 
 def run_all(base_url: str, model: str, only: List[str], effort: str, minutes: float,
             log: Callable[[str], None] = print) -> Dict[str, Any]:
-    os.environ.setdefault("CODEMONKEY_NO_MCP", "1")
+    os.environ.setdefault("COMET_NO_MCP", "1")
     from webui.app import WebApp
 
     tmp = tempfile.mkdtemp(prefix="cm-eval-")

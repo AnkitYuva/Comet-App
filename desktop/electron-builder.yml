@@ -1,0 +1,135 @@
+# electron-builder configuration for Comet Desktop
+# Professional Windows installer with bundled runtimes
+
+appId: "com.comet.app"
+productName: "Comet"
+copyright: "Copyright © 2025 Comet Contributors"
+
+directories:
+  output: "dist"
+  buildResources: "build"
+
+files:
+  - "**/*"
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}"
+  - "!**/node_modules/*.d.ts"
+  - "!**/node_modules/.bin"
+  - "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj}"
+  - "!.editorconfig"
+  - "!**/._*"
+  - "!**/{.DS_Store,.git,.hg,.svn,CVS,RCS,SCCS,.gitignore,.gitattributes}"
+  - "!**/{__pycache__,thumbs.db,.flowconfig,.idea,.vs,.nyc_output}"
+  - "!**/{appveyor.yml,.travis.yml,circle.yml}"
+  - "!**/{npm-debug.log,yarn.lock,.yarn-integrity,.yarn-metadata.json}"
+  - "!scripts/**"
+  - "!installer.nsi"
+  - "!unix/**"
+  - "!src/**"
+  - "!electron-builder.yml"
+
+asar: true
+
+# Extra resources bundled with the app
+extraResources:
+  # Python embedded (python-3.11-embed-amd64.zip extracted here)
+  - from: "python-embed"
+    to: "python"
+    filter:
+      - "**/*"
+
+  # Node.js portable for freellmapi
+  - from: "nodejs-portable"
+    to: "nodejs"
+    filter:
+      - "**/*"
+
+  # llama-server binary (prebuilt for Windows)
+  - from: "llama-server"
+    to: "llama-server"
+    filter:
+      - "**/*"
+
+# Windows-specific configuration
+win:
+  target:
+    - target: "nsis"
+      arch: ["x64"]
+    - target: "portable"
+      arch: ["x64"]
+  icon: "build/icon.ico"
+  publisherName: "Comet Contributors"
+  verifyUpdateCodeSignature: false
+  signAndEditExecutable: false
+  # Code signing configuration (placeholder - configure for production)
+  # sign: "signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a $path"
+  # certificateFile: "cert.pfx"
+  # certificatePassword: "env:CERT_PASSWORD"
+  artifactName: "${productName}-Setup-${version}.${ext}"
+  # requestedExecutionLevel: "user"  # user or admin
+  # rfc3161TimeStampServer: "http://timestamp.digicert.com"
+  # timeStampServer: "http://timestamp.digicert.com"
+
+# NSIS installer configuration
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "Comet"
+  runAfterFinish: true
+  installerIcon: "build/icon.ico"
+  uninstallerIcon: "build/icon.ico"
+  installerHeaderIcon: "build/icon.ico"
+  license: "build/license.txt"
+  language: "1033"
+  artifactName: "${productName}-Setup-${version}.${ext}"
+  include: "build/installer.nsh"
+  warningsAsErrors: false
+  deleteAppDataOnUninstall: false
+  # Custom NSIS script for additional features
+  # script: "build/custom-installer.nsi"
+
+# Portable build configuration
+portable:
+  artifactName: "${productName}-${version}-Windows-Portable.${ext}"
+
+# Auto-updater configuration
+publish:
+  provider: "github"
+  owner: "CometContributors"
+  repo: "Comet"
+  # releaseType: "release"  # release, draft, prerelease
+  # privateRepository: false
+  # updateUrl: "https://github.com/CometContributors/Comet/releases"
+
+# Build configuration
+buildVersion: "0.0.5"
+compression: "maximum"
+generateUpdatesFilesForAllChannels: true
+
+# Signing configuration (for production)
+# afterSign: "scripts/notarize.js"
+# signtoolOptions:
+#   certificateFile: "cert.pfx"
+#   certificatePassword: "env:CERT_PASSWORD"
+
+# File associations (optional)
+# fileAssociations:
+#   - ext: "comet"
+#     name: "Comet Project"
+#     description: "Comet Project File"
+#     icon: "build/icon.ico"
+#     role: "Viewer"
+
+# Protocol handlers (optional)
+# protocols:
+#   - name: "Comet Protocol"
+#     schemes: ["comet"]
+#     role: "Viewer"
+
+# Environment variables for build
+env:
+  ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: "true"
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"

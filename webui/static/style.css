@@ -1,4 +1,4 @@
-/* CodeMonkey console. Fonts are Windows 11's own (Segoe UI Variable, Cascadia Mono): nothing to
+/* Comet console. Fonts are Windows 11's own (Segoe UI Variable, Cascadia Mono): nothing to
    download; other systems fall back to their own UI and code fonts.
    One accent, one control height, one row style for both side panels, one menu pattern. */
 :root {
@@ -48,6 +48,15 @@ svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; s
 html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
 
 .app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; height: 100%; }
+
+.game-studio-view { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); }
+.gsv-head { display: flex; align-items: center; justify-content: space-between; min-height: 53px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.gsv-label { margin-left: 10px; color: var(--muted); font: 500 14px/1 var(--ui); letter-spacing: 0; }
+.gsv-actions { display: flex; align-items: center; gap: 12px; }
+#game-studio-status { color: var(--muted); font-size: 13px; }
+.gsv-content { position: relative; flex: 1; min-height: 0; }
+#game-studio-frame { width: 100%; height: 100%; border: 0; background: var(--bg); }
+.gsv-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 
 /* ---------- both side panels are the SAME component ---------- */
 .rail { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; width: 264px; }

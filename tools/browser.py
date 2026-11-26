@@ -176,7 +176,7 @@ class BrowserSession:
 
     def view(self, path: str) -> Optional[str]:
         """Save what the page shows now to *path* and return its address (None before any page).
-        For the person watching (CodeMonkey's Browser pane), not for the model."""
+        For the person watching (Comet's Browser pane), not for the model."""
         with self._lock:
             if self._page is None:
                 return None

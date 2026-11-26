@@ -1,0 +1,27 @@
+{
+  "name": "@comet/plugin-cli",
+  "version": "2.36.0",
+  "description": "Checks and packs Comet plugins with the app's own rules.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnkitYuva/Comett",
+    "directory": "packages/plugin-cli"
+  },
+  "type": "module",
+  "bin": {
+    "comet-plugin": "dist/cli.mjs"
+  },
+  "exports": {
+    "./plugin.schema.json": "./dist/plugin.schema.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepack": "node --import tsx ../../scripts/build-plugin-packages.ts"
+  }
+}

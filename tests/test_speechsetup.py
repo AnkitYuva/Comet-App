@@ -59,7 +59,7 @@ def site(tmp_path, monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}/"
-    monkeypatch.setenv("CODEMONKEY_SPEECH", str(tmp_path / "speech"))
+    monkeypatch.setenv("COMET_SPEECH", str(tmp_path / "speech"))
     monkeypatch.setattr(speechsetup.Setup, "_pip", lambda self, package: None)   # never a real pip install
     yield served, {"whisper": base, "model": base, "kokoro": base}
     server.shutdown()

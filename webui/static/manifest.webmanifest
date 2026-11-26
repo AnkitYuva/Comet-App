@@ -1,6 +1,6 @@
 {
-  "name": "CodeMonkey",
-  "short_name": "CodeMonkey",
+  "name": "Comet",
+  "short_name": "Comet",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

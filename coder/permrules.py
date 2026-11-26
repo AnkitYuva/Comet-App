@@ -19,8 +19,8 @@ asks, even in Auto. Allow lets the call run without asking (the kernel guard can
 
 Rules come from three places, all applied together:
   Settings > Permissions (this computer, every project), and in the project
-  ``.codemonkey/settings.json`` (shared with the team, committed) and
-  ``.codemonkey/settings.local.json`` (yours, gitignored), as
+  ``.comet/settings.json`` (shared with the team, committed) and
+  ``.comet/settings.local.json`` (yours, gitignored), as
   {"permissions": {"allow": [...], "ask": [...], "deny": [...]}}.
 """
 
@@ -157,10 +157,10 @@ def decide(rules: Dict[str, List[str]], tool: str, args: Dict[str, Any],
 
 
 def project_rules(project_dir: str) -> Dict[str, List[str]]:
-    """The rules in the project's .codemonkey/settings.json and settings.local.json."""
+    """The rules in the project's .comet/settings.json and settings.local.json."""
     out: Dict[str, List[str]] = {k: [] for k in KINDS}
     for name in ("settings.json", "settings.local.json"):
-        path = os.path.join(project_dir or ".", ".codemonkey", name)
+        path = os.path.join(project_dir or ".", ".comet", name)
         try:
             with open(path, "r", encoding="utf-8") as fh:
                 data = json.load(fh)

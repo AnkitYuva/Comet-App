@@ -29,7 +29,7 @@ X360_LIBS = "d3d9.lib;d3dx9.lib;xgraphics.lib;xapilib.lib;xaudio2.lib;x3daudio.l
 X360_LIBS_DEBUG = "d3d9d.lib;d3dx9d.lib;xgraphicsd.lib;xapilibd.lib;xaudiod2.lib;x3daudiod.lib;xmcored.lib;xboxkrnl.lib;xbdm.lib"
 
 _TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
-<!-- Written by CodeMonkey from the Xbox 360 SDK samples' settings. -->
+<!-- Written by Comet from the Xbox 360 SDK samples' settings. -->
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Xbox 360"><Configuration>Debug</Configuration><Platform>Xbox 360</Platform></ProjectConfiguration>

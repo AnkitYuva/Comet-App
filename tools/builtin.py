@@ -102,7 +102,7 @@ def _web_fetch(url: str, max_chars: int = 6000) -> str:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "CodeMonkey (https://github.com/mrtitanic777/CodeMonkey)",
+            "User-Agent": "Comet (https://github.com/AnkitYuva/Comett)",
             "Accept": "text/html,text/plain",
         },
     )

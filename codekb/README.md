@@ -1,6 +1,6 @@
 # codekb: what the C and C++ on this computer actually declare
 
-CodeMonkey checks C and C++ against the SDK headers already installed here, so a model cannot call a
+Comet checks C and C++ against the SDK headers already installed here, so a model cannot call a
 function that does not exist, or use a C++14 name in a C++03 project, without being told.
 
 ## Packs
@@ -34,7 +34,7 @@ early). With nothing to go on, the target is unknown and every pack is used. Not
 ## Checking
 
 `check.check()` returns findings in the kernel's states, each with a proof `verify()` can re-check
-from the header file. `compile_check()` runs the target's compiler with syntax only. In CodeMonkey
+from the header file. `compile_check()` runs the target's compiler with syntax only. In Comet
 (webui/codeknow.py): notes on an edit (only what the edit brought in), the compiler's errors after
 it is written, and the agent's `code_lookup` tool. Settings > "Check C and C++ against your SDKs" and
 "Compile C and C++ after each change" switch them off.

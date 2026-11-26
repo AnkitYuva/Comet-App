@@ -2,7 +2,7 @@
 
 Each entry: the CPU and its byte order, the compiler(s), which language versions those compilers
 accept (with the C++11 features an older compiler did and did not have), the SDK packs that hold its
-headers, and the clues that point to it. Facts here are CodeMonkey's own table, written from the
+headers, and the clues that point to it. Facts here are Comet's own table, written from the
 vendors' documentation; anything a compiler on this computer can check is checked by it instead.
 """
 

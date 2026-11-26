@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, settings.js: Settings.
+/* Comet page, settings.js: Settings.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- settings ---------------- */
@@ -66,7 +66,7 @@ function phoneOptions(box) {
     if (!st.can_switch) toggle.disabled = true;
     box.appendChild(row("srow", "Use from your phone on this Wi-Fi",
       st.wifi ? "On. Your phone must be on the same Wi-Fi as this computer."
-        : "Open CodeMonkey on your phone while it is on the same Wi-Fi. Nothing is reachable until the phone is paired.", toggle));
+        : "Open Comet on your phone while it is on the same Wi-Fi. Nothing is reachable until the phone is paired.", toggle));
     var farRow = row("srow", "Use from anywhere", "Looking for Tailscale…", h("span"));
     box.appendChild(farRow);
     anywhereRow(farRow, function () { box._redraw(); });
@@ -74,7 +74,7 @@ function phoneOptions(box) {
     var card = h("div", "paircard");
     var img = h("img");
     img.src = "/api/phone/qr.svg?" + Date.now();
-    img.alt = "QR code that opens CodeMonkey on your phone";
+    img.alt = "QR code that opens Comet on your phone";
     card.appendChild(img);
     var text = h("div");
     text.appendChild(h("b", "", "Scan this with your phone's camera"));
@@ -107,7 +107,7 @@ function phoneOptions(box) {
     box.appendChild(h("div", "empty", "Remote control can only be set up on the computer itself."));
   });
 }
-/* "Use from anywhere": CodeMonkey at this computer's private Tailscale https address (anywhere.py).
+/* "Use from anywhere": Comet at this computer's private Tailscale https address (anywhere.py).
    Fills *line* (a settings row) with what Tailscale here is like and a switch. */
 function anywhereRow(line, changed) {
   var desc = line.querySelector(".sdesc") || line.children[0].children[1] || line.children[0];
@@ -550,7 +550,7 @@ PAGES.general = function (pane) {
       " to download, once." +
       (sp.platform.indexOf("mac") === 0 && !sp.hear_program ? " On a Mac, hearing needs Homebrew's whisper-cpp (brew install whisper-cpp)." : "");
     setupRow.appendChild(button("Set up", function () {
-      askConfirm("Set up voice calls?", "CodeMonkey will download, check against their published checksums, and keep outside the app:\n\n" +
+      askConfirm("Set up voice calls?", "Comet will download, check against their published checksums, and keep outside the app:\n\n" +
         items.map(function (i) { return "• " + i.what + " (" + mb(i.size) + ")"; }).join("\n") +
         "\n\nThey come from whisper.cpp's and kokoro-onnx's own releases, and Python's package index.", "Download " + mb(total), function () {
         var parts = [];
@@ -677,7 +677,7 @@ var PROVIDER_NAMES = { anthropic: "Claude (Anthropic)", openai: "OpenAI", openro
 function providerName(id) { return PROVIDER_NAMES[id] || id; }
 
 PAGES.models = function (pane) {
-  pageHead(pane, "Models", "The model servers CodeMonkey can talk to: models on this computer, and AI services with an API key.");
+  pageHead(pane, "Models", "The model servers Comet can talk to: models on this computer, and AI services with an API key.");
   var guide = h("button", "btn", "Set up a model");
   guide.type = "button";
   guide.onclick = function () { closeSettings(); openModelSetup(); };
@@ -709,7 +709,7 @@ PAGES.models = function (pane) {
     states.push(function (live) {
       if (needsKey(p)) return;
       var found = live.filter(function (g) { return g.provider === name; })[0];
-      if (!found && p.starting === "starting") { tag.className = "tag off"; tag.textContent = "Starting…"; tag.title = "Started when CodeMonkey opened; it answers once its model has loaded"; return; }
+      if (!found && p.starting === "starting") { tag.className = "tag off"; tag.textContent = "Starting…"; tag.title = "Started when Comet opened; it answers once its model has loaded"; return; }
       if (!found) { tag.className = "tag off"; tag.textContent = "Off"; tag.title = "Not running: nothing answered at " + (p.base_url || ""); return; }
       tag.className = "tag ok"; tag.textContent = "Running \u00b7 " + found.models.length + (found.models.length === 1 ? " model" : " models");
       tag.title = "Show its models";
@@ -726,14 +726,14 @@ PAGES.models = function (pane) {
       });
       tag.onclick = function () { sub.classList.toggle("hidden"); };
     });
-    // a server added here can start with CodeMonkey: the command that starts it (webui/autostart.py)
-    var startBtn = p.custom ? button(p.start_command ? "Starts with CodeMonkey" : "Start with CodeMonkey", function () {
-      askLongText("Start " + providerName(name) + " with CodeMonkey",
-        "The command that starts it, as you would type it in a terminal. When CodeMonkey opens and " + providerName(name) +
-        " isn't running yet, CodeMonkey runs this in the background; it keeps running after CodeMonkey closes. Leave it empty to stop.",
+    // a server added here can start with Comet: the command that starts it (webui/autostart.py)
+    var startBtn = p.custom ? button(p.start_command ? "Starts with Comet" : "Start with Comet", function () {
+      askLongText("Start " + providerName(name) + " with Comet",
+        "The command that starts it, as you would type it in a terminal. When Comet opens and " + providerName(name) +
+        " isn't running yet, Comet runs this in the background; it keeps running after Comet closes. Leave it empty to stop.",
         p.start_command || "", function (command) {
           api("POST", "/api/providers/" + encodeURIComponent(name) + "/start", { command: command }).then(function () {
-            toast(command.trim() ? providerName(name) + " will start with CodeMonkey" : providerName(name) + " won't start with CodeMonkey");
+            toast(command.trim() ? providerName(name) + " will start with Comet" : providerName(name) + " won't start with Comet");
             return reloadConfig("models");
           }).catch(toastError);
         });
@@ -741,7 +741,7 @@ PAGES.models = function (pane) {
     if (startBtn && p.start_command) startBtn.title = p.start_command;
     pane.appendChild(row("mrow", providerName(name),
       (isDefault ? "Default \u00b7 " : "") + (p.base_url || "address from the top of config.yaml") + " \u00b7 " + keyText(p) + (p.vision ? " \u00b7 sees images" : "") +
-        (p.start_command ? " \u00b7 starts with CodeMonkey" : ""),
+        (p.start_command ? " \u00b7 starts with Comet" : ""),
       needsKey(p) ? null : tag, buttonRow(startBtn, keyBtn, removeBtn)));   // "Add key" already says it
     pane.appendChild(keys);
     pane.appendChild(sub);
@@ -856,7 +856,7 @@ PAGES.models = function (pane) {
       if (m.reported) lines.push("Reported, not measured here: " + m.reported + ".");
       (m.results || []).slice(0, 1).forEach(function (r) { lines.push("Checked on this computer " + r.day + ": " + r.summary + "."); });
       if (m.advice) lines.push(m.advice);
-      if (m.issues && m.issues.length) lines.push("Known issues (from its publisher, as of " + m.issues_as_of + "; CodeMonkey works around the ones it can):\n· " + m.issues.join("\n· "));
+      if (m.issues && m.issues.length) lines.push("Known issues (from its publisher, as of " + m.issues_as_of + "; Comet works around the ones it can):\n· " + m.issues.join("\n· "));
       var title = m.name + " · " + m.quant + " · " + m.size_gb + " GB";
       var buttons = [];
       var mine = dl.id === m.id ? dl : null;
@@ -938,7 +938,7 @@ PAGES.models = function (pane) {
         var at = picked.indexOf("/");
         api("POST", "/api/trial", { provider: picked.slice(0, at), model: picked.slice(at + 1), compare: compare }).then(drawBench).catch(toastError);
       }
-      benchBox.appendChild(row("srow", "Agent trial", "Five real tasks through the whole of CodeMonkey, each in its own temporary folder and scored by tests the model never sees: fix a bug, add a function, change two files, answer a question, report a test run. It may only read, edit and run the tests there. Compare does every task twice, with the checks on and off, to measure what they catch.",
+      benchBox.appendChild(row("srow", "Agent trial", "Five real tasks through the whole of Comet, each in its own temporary folder and scored by tests the model never sees: fix a bug, add a function, change two files, answer a question, report a test run. It may only read, edit and run the tests there. Compare does every task twice, with the checks on and off, to measure what they catch.",
         buttonRow(button("Run the trial", function () { trial(false); }), button("Compare", function () { trial(true); }))));
     }
     if (!b.results.length) benchBox.appendChild(h("div", "empty", "Nothing has been checked on this computer yet."));
@@ -1027,7 +1027,7 @@ PAGES.permissions = function (pane) {
   var tryIt = button("Check", function () {
     api("POST", "/api/permissions/check", { tool: tTool.value, value: tValue.value, project_dir: currentFolder() || "" }).then(function (r) {
       tOut.textContent = r.decision
-        ? KIND_NAME[r.decision] + ", by the rule " + r.rule + (r.from_project ? " (from the project's .codemonkey/settings.json)" : "")
+        ? KIND_NAME[r.decision] + ", by the rule " + r.rule + (r.from_project ? " (from the project's .comet/settings.json)" : "")
         : "No rule matches: the mode and the settings above decide.";
     }).catch(toastError);
   });
@@ -1035,7 +1035,7 @@ PAGES.permissions = function (pane) {
   [tTool, tValue, tryIt].forEach(function (x) { tryRow.appendChild(x); });
   pane.appendChild(tryRow);
   pane.appendChild(tOut);
-  pane.appendChild(h("p", "fine", "A project can bring its own rules in .codemonkey/settings.json (shared) or settings.local.json (yours), " +
+  pane.appendChild(h("p", "fine", "A project can bring its own rules in .comet/settings.json (shared) or settings.local.json (yours), " +
     "as {\"permissions\": {\"allow\": [...], \"ask\": [...], \"deny\": [...]}}. They apply on top of these."));
 
   pane.appendChild(h("h3", "", "Command sandbox"));
@@ -1048,11 +1048,11 @@ PAGES.permissions = function (pane) {
       function (v) { saveSetting({ sandbox: v }); }, "w")));
 
   pane.appendChild(row("srow", "Stop before risky commands",
-    "Deleting a folder, throwing away uncommitted work, force-pushing, wiping a disk: CodeMonkey asks first, in every mode, Never asks too",
+    "Deleting a folder, throwing away uncommitted work, force-pushing, wiping a disk: Comet asks first, in every mode, Never asks too",
     toggleControl(st.risky_check !== "off", function (on) { saveSetting({ risky_check: on ? "on" : "off" }); })));
   pane.appendChild(h("h3", "", "Guard"));
   pane.appendChild(h("p", "pgsub",
-    "CodeMonkey checks every action against what the agent has actually seen in the session. Changing a file it never read, or running a command that names a file that does not exist, is a guess."));
+    "Comet checks every action against what the agent has actually seen in the session. Changing a file it never read, or running a command that names a file that does not exist, is a guess."));
   pane.appendChild(row("srow", "When the agent acts on a guess", "Applies in every mode, including Auto",
     segControl([["ask", "Ask me"], ["block", "Refuse it"], ["off", "Off"]], st.guard, function (v) { saveSetting({ guard: v }); }, "w")));
   pane.appendChild(row("srow", "Show what each reply is based on", "Marks the files, results and names in a reply as checked, seen, guessed or not found",
@@ -1096,7 +1096,7 @@ PAGES.permissions = function (pane) {
 };
 
 PAGES.hardware = function (pane) {
-  pageHead(pane, "Hardware", "What this computer is using right now, and when CodeMonkey should stop.");
+  pageHead(pane, "Hardware", "What this computer is using right now, and when Comet should stop.");
   var live = h("div");
   pane.appendChild(live);
   pane.appendChild(row("srow", "Update the meters", "How often the bars above are refreshed while this page is open",
@@ -1111,7 +1111,7 @@ PAGES.hardware = function (pane) {
   var stops = h("p", "fine");
   pane.appendChild(stops);
   liveMeters(live, function (hw) {
-    stops.textContent = hw.stops ? "It has stopped the agent " + hw.stops + (hw.stops === 1 ? " time" : " times") + " since CodeMonkey started." : "It has not had to stop anything since CodeMonkey started.";
+    stops.textContent = hw.stops ? "It has stopped the agent " + hw.stops + (hw.stops === 1 ? " time" : " times") + " since Comet started." : "It has not had to stop anything since Comet started.";
   });
 };
 
@@ -1183,13 +1183,13 @@ var WHATS_NEW = [
     ["Voice calls", "The phone button by the message box starts a call: talk, and the AI answers out loud in a lifelike voice (Kokoro), made on this computer. Talk over it to interrupt. Settings > General sets it up and picks the voice."],
     ["Pictures and videos", "Replies can show pictures the AI saved from the web, and YouTube or Vimeo links become cards that play when clicked. The AI can watch a video file as frames and read what is said in it."],
     ["Keep talking while it works", "Send a message while a command runs and the command carries on in the background; your message is answered, and you hear when the command finishes."],
-    ["Better with a model on this computer", "Thinking fitted to each message, fewer tools offered up front (lean mode), the server's live state while it reads, side requests kept out of its cache, and a model server can start with CodeMonkey."],
+    ["Better with a model on this computer", "Thinking fitted to each message, fewer tools offered up front (lean mode), the server's live state while it reads, side requests kept out of its cache, and a model server can start with Comet."],
     ["Comes back as it was", "After a crash or a forced close, the session, the draft you were typing and the pane you had open come back."],
     ["Faster", "Tool calls that only read run at the same time, search uses ripgrep when it is installed, and replies stream with less overhead."]
   ]],
   ["0.0.3", "November 2026", [
-    ["Leaner", "Parts of CodeMonkey nothing used any more are gone, and the README has new pictures."],
-    ["CODEMONKEY_API_KEY", "The environment variable for a default key has CodeMonkey's own name now (the old name still works)."]
+    ["Leaner", "Parts of Comet nothing used any more are gone, and the README has new pictures."],
+    ["COMET_API_KEY", "The environment variable for a default key has Comet's own name now (the old name still works)."]
   ]],
   ["0.0.2", "November 2026", [
     ["Get started", "A card on the start screen: connect an AI by pasting a Claude, OpenAI or OpenRouter key (it is checked before it is kept), or run one on this computer; pick a folder; try a first task."],
@@ -1200,8 +1200,8 @@ var WHATS_NEW = [
     ["Fixed", "After a change, re-running the tests could report the old code's result when the file kept its size."]
   ]],
   ["0.0.1", "November 2026", [
-    ["The first public release", "CodeMonkey is now open source, under the Unlicense: anyone can use it, change it and share it."],
-    ["Fix it for me", "When something you run in the terminal fails, a card says what went wrong in plain words and points at the line. Press Fix it: CodeMonkey fixes the code, runs it again to check, and tells you whether it works now."],
+    ["The first public release", "Comet is now open source, under the Unlicense: anyone can use it, change it and share it."],
+    ["Fix it for me", "When something you run in the terminal fails, a card says what went wrong in plain words and points at the line. Press Fix it: Comet fixes the code, runs it again to check, and tells you whether it works now."],
     ["Honest replies", "Each answer says how much of it was checked against your files, and what was a guess."],
     ["Beginner mode", "For someone who has never programmed: plain words, one small step at a time, programming words underlined (tap one to see what it means), and easy questions answered with buttons."],
     ["Terminal, files and git beside the chat", "Run commands, browse the project, see what changed, commit, push and open pull requests."],
@@ -1211,7 +1211,7 @@ var WHATS_NEW = [
   ]]
 ];
 PAGES.whatsnew = function (pane) {
-  pageHead(pane, "What's new", "CodeMonkey " + ((S.config && S.config.version) || "") + ". What changed, version by version.");
+  pageHead(pane, "What's new", "Comet " + ((S.config && S.config.version) || "") + ". What changed, version by version.");
   updatesBox(pane);
   WHATS_NEW.forEach(function (v) {
     var head = pane.appendChild(h("div", "wnhd"));
@@ -1245,10 +1245,10 @@ function noteUpdate() {
   document.body.appendChild(pill);
 }
 
-/* ---- a newer CodeMonkey: asked of the link whoever built this copy set (webui/updates.py) ---- */
+/* ---- a newer Comet: asked of the link whoever built this copy set (webui/updates.py) ---- */
 function updateText(u) {
   if (u.error) return "Could not check: " + u.error + ".";
-  if (!u.checked_at) return u.url ? "Not checked yet." : "No update link is set, so CodeMonkey cannot look for new versions.";
+  if (!u.checked_at) return u.url ? "Not checked yet." : "No update link is set, so Comet cannot look for new versions.";
   var when = " Checked " + new Date(u.checked_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
   if (u.newer) return "Version " + u.latest + " is available." + when;
   return "You have the latest version." + when;
@@ -1262,7 +1262,7 @@ function noteNewVersion() {
     if (!u.newer || store("cm:skip-update") === u.latest || document.querySelector(".wnpill")) return;
     var pill = h("div", "wnpill");
     pill.setAttribute("role", "status");
-    pill.appendChild(h("span", "", "CodeMonkey " + u.latest + " is available"));
+    pill.appendChild(h("span", "", "Comet " + u.latest + " is available"));
     var get = pill.appendChild(h("button", "btn link", u.download ? "Download" : "See what's new"));
     get.type = "button";
     get.onclick = function () { pill.remove(); if (u.download) getUpdate(u); else openSettings("whatsnew"); };
@@ -1276,7 +1276,7 @@ function noteNewVersion() {
 function updatesBox(pane) {
   var box = pane.appendChild(h("div", "updbox"));
   var status = h("i", "", "…"), actions = h("div", "btnrow");
-  var head = row("srow", "CodeMonkey " + ((S.config && S.config.version) || ""), null, actions);
+  var head = row("srow", "Comet " + ((S.config && S.config.version) || ""), null, actions);
   head.querySelector("div").appendChild(status);
   box.appendChild(head);
   var check = button("Check now", function () {
@@ -1305,7 +1305,7 @@ function updatesBox(pane) {
   link.onchange = function () { saveSetting({ update_url: link.value.trim() }); };
   box.appendChild(row("srow", "Update link", "The release file new versions are announced in. A Google Drive or Dropbox share link works. " +
     "Empty: the link this copy was built with", link));
-  box.appendChild(row("srow", "Report a problem", "Saves one zip with what happened, to send to whoever gave you CodeMonkey",
+  box.appendChild(row("srow", "Report a problem", "Saves one zip with what happened, to send to whoever gave you Comet",
     button("Report a problem…", function () { closeSettings(); openReport(); })));
 }
 
@@ -1326,7 +1326,7 @@ function openReport(about) {
   closeMenus();
   var body = $("report-body");
   body.innerHTML = "";
-  body.appendChild(h("p", "pgsub", "Say what you were doing and what went wrong. CodeMonkey puts that in a zip with its version, " +
+  body.appendChild(h("p", "pgsub", "Say what you were doing and what went wrong. Comet puts that in a zip with its version, " +
     "this computer, the settings and what the server printed lately. Keys and passwords are blanked out."));
   var note = body.appendChild(h("textarea", "field"));
   note.rows = 5;
@@ -1353,7 +1353,7 @@ function openReport(about) {
         page: { agent: navigator.userAgent, screen: innerWidth + "x" + innerHeight, errors: PAGE_ERRORS } })
     }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "HTTP " + r.status); });
-      var name = ((r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [])[1] || "CodeMonkey-report.zip";
+      var name = ((r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [])[1] || "Comet-report.zip";
       return r.blob().then(function (blob) {
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -1362,7 +1362,7 @@ function openReport(about) {
         a.click();
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-        said.textContent = "Saved as " + name + ". Send it to whoever gave you CodeMonkey; you can open it first to see what is in it.";
+        said.textContent = "Saved as " + name + ". Send it to whoever gave you Comet; you can open it first to see what is in it.";
         save.textContent = "Save again";
       });
     }).catch(function (err) {
@@ -1801,7 +1801,7 @@ function editJob(job) {
   $("job-watch").value = job ? job.watch : "";
   $("job-cron").classList.toggle("hidden", sel.value !== "");
   $("job-folder").textContent = "Works in " + (job ? job.project_dir : (currentFolder() || S.config.default_project)) +
-    ". Runs happen around the set time, only while CodeMonkey is running.";
+    ". Runs happen around the set time, only while Comet is running.";
   $("job-remove").classList.toggle("hidden", !job);
   $("job-modal").classList.add("open");
   $("job-title").focus();
@@ -1909,7 +1909,7 @@ PAGES.mcp = function (pane) {
     var power = button(s.disabled ? "Turn on" : "Turn off", function () { act("POST", "/api/mcp/" + name + "/enabled", { enabled: s.disabled }); });
     var restart = s.disabled ? null : button("Restart", function () { act("POST", "/api/mcp/" + name + "/restart", {}); });
     var signin = s.status === "signin" ? button("Sign in", function () {
-      // the sign-in page opens in your browser and comes back to CodeMonkey by itself
+      // the sign-in page opens in your browser and comes back to Comet by itself
       api("POST", "/api/mcp/" + name + "/signin", {}).then(function (r) {
         window.open(r.url, "_blank", "noopener");
         addNote("Finish signing in to " + s.name + " in your browser; it connects by itself after.");
@@ -2138,7 +2138,7 @@ PAGES.agents = function (pane) {
     var fSteps = textField("Most steps (empty: the session's limit)");
     var fIso = selectControl([["", "Works in the session's folder"], ["worktree", "Works on a branch of its own (worktree)"]],
       a ? a.isolation || "" : "", function () {});
-    var fScope = selectControl([["yours", "For every project (agents folder)"], ["project", "For this project only (.codemonkey/agents)"]],
+    var fScope = selectControl([["yours", "For every project (agents folder)"], ["project", "For this project only (.comet/agents)"]],
       a && a.origin === "project" ? "project" : "yours", function () {});
     var fPrompt = h("textarea", "field mono");
     fPrompt.rows = 10; fPrompt.placeholder = "How it works: what it does step by step, what it must not do, and what its report must contain.";

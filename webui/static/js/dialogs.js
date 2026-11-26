@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, dialogs.js: Side chat, rewind, memory, permission and other dialogs.
+/* Comet page, dialogs.js: Side chat, rewind, memory, permission and other dialogs.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- side chat: Claude Code's Ctrl+; and /btw ---------------- */
@@ -561,21 +561,21 @@ function rewind() {
 /* ---------------- permission dialog ---------------- */
 
 var PERM_TEXT = {
-  bash: ["CodeMonkey wants to run a command", "In "],
-  edit: ["CodeMonkey wants to edit a file", "In "],
-  write_file: ["CodeMonkey wants to write a file", "Creates or replaces it in "],
-  read: ["CodeMonkey wants to read a file", "In "],
-  glob: ["CodeMonkey wants to list files", "In "],
-  grep: ["CodeMonkey wants to search the files", "In "],
-  delegate: ["CodeMonkey wants to run an agent", "A second copy of itself, working in "],
-  subagent_spawn: ["CodeMonkey wants to start an agent", "It works in the background in "],
-  web_search: ["CodeMonkey wants to search the web", "The search goes to the internet; working in "],
-  web_fetch: ["CodeMonkey wants to fetch a web page", "Working in "],
-  browser_navigate: ["CodeMonkey wants to open a page in a browser", "Working in "],
-  cron_add: ["CodeMonkey wants to schedule work", "It runs by itself, without you watching, in "],
-  process_start: ["CodeMonkey wants to start a background program", "It keeps running in "],
-  test_focus: ["CodeMonkey wants to run the tests for what changed", "In "],
-  notebook_edit: ["CodeMonkey wants to edit a notebook", "In "],
+  bash: ["Comet wants to run a command", "In "],
+  edit: ["Comet wants to edit a file", "In "],
+  write_file: ["Comet wants to write a file", "Creates or replaces it in "],
+  read: ["Comet wants to read a file", "In "],
+  glob: ["Comet wants to list files", "In "],
+  grep: ["Comet wants to search the files", "In "],
+  delegate: ["Comet wants to run an agent", "A second copy of itself, working in "],
+  subagent_spawn: ["Comet wants to start an agent", "It works in the background in "],
+  web_search: ["Comet wants to search the web", "The search goes to the internet; working in "],
+  web_fetch: ["Comet wants to fetch a web page", "Working in "],
+  browser_navigate: ["Comet wants to open a page in a browser", "Working in "],
+  cron_add: ["Comet wants to schedule work", "It runs by itself, without you watching, in "],
+  process_start: ["Comet wants to start a background program", "It keeps running in "],
+  test_focus: ["Comet wants to run the tests for what changed", "In "],
+  notebook_edit: ["Comet wants to edit a notebook", "In "],
   mcp_sampling: ["An MCP server wants to use your model", "A server the agent is using asks for an answer, while working in "]
 };
 
@@ -638,16 +638,16 @@ function notify(title, body, opts) {
     // when the window is hidden, or (anyway) for a session you are not looking at
     if ((!document.hidden && !opts.anyway) || !S.settings || !S.settings.ui || !S.settings.ui.notify) return;
     if (!window.Notification || Notification.permission !== "granted") return;
-    var n = new Notification(title, { body: String(body || "").slice(0, 160), tag: "codemonkey" + (opts.open || "") });
+    var n = new Notification(title, { body: String(body || "").slice(0, 160), tag: "comet" + (opts.open || "") });
     n.onclick = function () { window.focus(); if (opts.open) openSession(opts.open); n.close(); };
   } catch (e) {}
 }
 
 function onPermissionRequest(d) {
   S.perm = d;
-  notify("CodeMonkey is asking", (PERM_TEXT[d.tool] || ["Allow " + d.tool + "?"])[0] + " " + ((d.args || {}).cmd || (d.args || {}).path || ""));
+  notify("Comet is asking", (PERM_TEXT[d.tool] || ["Allow " + d.tool + "?"])[0] + " " + ((d.args || {}).cmd || (d.args || {}).path || ""));
   setStatus("permission");
-  var a = d.args || {}, t = PERM_TEXT[d.tool] || ["CodeMonkey wants to use " + stepLabel(d.tool), "In "];
+  var a = d.args || {}, t = PERM_TEXT[d.tool] || ["Comet wants to use " + stepLabel(d.tool), "In "];
   $("perm-title").textContent = t[0];
   var cmd = d.tool === "bash" ? (a.cmd || "") : d.tool === "process_start" ? (a.command || "") : a.brief ? a.brief : a.url ? a.url : a.query ? a.query
     : a.path ? a.path : JSON.stringify(a, null, 2);
@@ -761,7 +761,7 @@ function drawModelSetup() {
     if (!$("setup-modal").classList.contains("open")) return;
     var shown = $("setup-body"), body = document.createElement("div");   // drawn aside, then swapped in
     var c = st.computer || {};
-    body.appendChild(h("p", "pgsub", "CodeMonkey needs a model to talk to. Pick one of the ways below; the first is the simplest."));
+    body.appendChild(h("p", "pgsub", "Comet needs a model to talk to. Pick one of the ways below; the first is the simplest."));
     body.appendChild(h("div", "setupcomp", "This computer: " + (c.gpu ? c.gpu + (c.vram_gb ? " (" + c.vram_gb + " GB)" : "") : "no NVIDIA graphics card found") +
       (c.ram_gb ? " \u00b7 " + Math.round(c.ram_gb) + " GB memory" : "")));
 

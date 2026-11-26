@@ -39,10 +39,10 @@ def test_what_each_level_refuses():
 
 def test_strict_environment_and_limits():
     os.environ["MY_SERVICE_TOKEN"] = "secret-123"
-    os.environ["CODEMONKEY_SHELL"] = os.environ.get("CODEMONKEY_SHELL", "")
+    os.environ["COMET_SHELL"] = os.environ.get("COMET_SHELL", "")
     try:
         env = environment("strict")
-        assert "MY_SERVICE_TOKEN" not in env and "PATH" in env and "CODEMONKEY_SHELL" in env
+        assert "MY_SERVICE_TOKEN" not in env and "PATH" in env and "COMET_SHELL" in env
         assert env["HTTPS_PROXY"] == "http://127.0.0.1:9" and env["PIP_NO_INDEX"] == "1"
         assert environment("guarded") is None
     finally:
@@ -78,7 +78,7 @@ def test_the_tools_follow_the_level():
             sandbox.set_source(lambda: "off")
             assert bash.func("echo fine").startswith("[exit 0]")
         finally:
-            sandbox.set_source(lambda: os.environ.get("CODEMONKEY_SANDBOX", "off"))
+            sandbox.set_source(lambda: os.environ.get("COMET_SANDBOX", "off"))
     print("PASS test_the_tools_follow_the_level")
 
 
@@ -95,7 +95,7 @@ def test_the_web_setting_drives_it():
             app.update_settings({"sandbox": "nonsense"})
             assert app.settings["sandbox"] == "off"
         finally:
-            sandbox.set_source(lambda: os.environ.get("CODEMONKEY_SANDBOX", "off"))
+            sandbox.set_source(lambda: os.environ.get("COMET_SANDBOX", "off"))
     print("PASS test_the_web_setting_drives_it")
 
 

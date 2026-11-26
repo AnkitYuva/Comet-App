@@ -1,0 +1,679 @@
+{
+  "summary": {
+    "basePath": "",
+    "port": 43110,
+    "framework": "Fastify",
+    "totalRouteFiles": 11,
+    "daemonEntry": "server.ts → createApp() in app.ts",
+    "note": "All routes registered via modular registerXRoutes functions in app.ts"
+  },
+  "focusAreas": {
+    "1_providerManagement": {
+      "basePath": "/settings/models/providers",
+      "description": "Provider and model configuration management including auth, custom providers, and native 3D providers",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/settings/models/providers",
+          "purpose": "List all configured providers with their models",
+          "response": "ProviderSettingsResponse { providers: ProviderSettings[] }"
+        },
+        {
+          "method": "POST",
+          "path": "/settings/models/providers",
+          "purpose": "Add a new provider configuration",
+          "request": "AddProviderRequest { provider: ProviderSettings }",
+          "response": "ProviderSettings"
+        },
+        {
+          "method": "PUT",
+          "path": "/settings/models/providers/:providerId",
+          "purpose": "Update an existing provider configuration",
+          "request": "UpdateProviderRequest { provider: Partial<ProviderSettings> }",
+          "response": "ProviderSettings"
+        },
+        {
+          "method": "DELETE",
+          "path": "/settings/models/providers/:providerId",
+          "purpose": "Remove a provider configuration",
+          "response": "{ success: true }"
+        },
+        {
+          "method": "POST",
+          "path": "/settings/models/providers/:providerId/auth",
+          "purpose": "Test provider authentication / save API key",
+          "request": "AuthRequest { apiKey?: string, ... }",
+          "response": "AuthResult { valid: boolean, models?: ModelInfo[] }"
+        },
+        {
+          "method": "GET",
+          "path": "/settings/models/providers/:providerId/models",
+          "purpose": "Fetch available models from a provider",
+          "response": "ModelListResponse { models: ModelInfo[] }"
+        },
+        {
+          "method": "POST",
+          "path": "/settings/models/providers/custom",
+          "purpose": "Add a custom OpenAI-compatible provider",
+          "request": "CustomProviderRequest { name: string, baseUrl: string, apiKey?: string }",
+          "response": "ProviderSettings"
+        },
+        {
+          "method": "GET",
+          "path": "/settings/models/providers/:providerId/native-3d",
+          "purpose": "Get native 3D provider settings (hyper3d, seedance, minimax, doubao)",
+          "response": "Native3DProviderSettings"
+        },
+        {
+          "method": "PUT",
+          "path": "/settings/models/providers/:providerId/native-3d",
+          "purpose": "Update native 3D provider settings",
+          "request": "Native3DProviderSettings",
+          "response": "Native3DProviderSettings"
+        }
+      ],
+      "keyInterfaces": {
+        "ProviderSettings": {
+          "id": "string",
+          "name": "string",
+          "type": "'openai' | 'anthropic' | 'google' | 'ollama' | 'lmstudio' | 'custom' | 'hyper3d' | 'seedance' | 'minimax' | 'doubao'",
+          "enabled": "boolean",
+          "apiKey": "string (encrypted)",
+          "baseUrl": "string?",
+          "models": "ModelInfo[]",
+          "defaultModel": "string?",
+          "native3d": "Native3DConfig?"
+        },
+        "ModelInfo": {
+          "id": "string",
+          "name": "string",
+          "contextLength": "number?",
+          "supportsVision": "boolean?",
+          "supportsTools": "boolean?",
+          "pricing": "{ input: number, output: number }?"
+        },
+        "Native3DConfig": {
+          "provider": "'hyper3d' | 'seedance' | 'minimax' | 'doubao'",
+          "apiKey": "string",
+          "baseUrl": "string?",
+          "model": "string",
+          "options": "Record<string, unknown>"
+        }
+      }
+    },
+    "2_localModelRunners": {
+      "basePath": "/settings/models/providers",
+      "description": "Ollama and LM Studio are handled as provider types within the provider management system",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/settings/models/providers",
+          "purpose": "Lists all providers including Ollama and LM Studio instances",
+          "note": "Ollama and LM Studio appear as provider entries with type 'ollama' or 'lmstudio'"
+        },
+        {
+          "method": "POST",
+          "path": "/settings/models/providers",
+          "purpose": "Add Ollama or LM Studio as a provider",
+          "request": "{ provider: { type: 'ollama' | 'lmstudio', baseUrl: string, name?: string } }"
+        },
+        {
+          "method": "GET",
+          "path": "/settings/models/providers/:providerId/models",
+          "purpose": "Fetch models from local Ollama/LM Studio instance",
+          "note": "Calls local API at baseUrl to discover available models"
+        }
+      ],
+      "keyInterfaces": {
+        "OllamaProvider": {
+          "type": "'ollama'",
+          "baseUrl": "string (default: http://localhost:11434)",
+          "name": "string",
+          "models": "ModelInfo[]"
+        },
+        "LMStudioProvider": {
+          "type": "'lmstudio'",
+          "baseUrl": "string (default: http://localhost:1234)",
+          "name": "string",
+          "models": "ModelInfo[]"
+        }
+      }
+    },
+    "3_pluginSystem": {
+      "basePath": "/plugins",
+      "description": "Plugin development workspace and setup sessions for creating/testing/installing plugins",
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/plugins/setup-sessions",
+          "purpose": "Create a new plugin development session",
+          "request": "CreateSetupSessionRequest { name: string, template?: string }",
+          "response": "SetupSession { id: string, name: string, status: 'draft' | 'testing' | 'installed', createdAt: string }"
+        },
+        {
+          "method": "GET",
+          "path": "/plugins/setup-sessions/:sessionId",
+          "purpose": "Get plugin setup session details",
+          "response": "SetupSession"
+        },
+        {
+          "method": "PUT",
+          "path": "/plugins/setup-sessions/:sessionId/draft",
+          "purpose": "Update plugin draft files",
+          "request": "DraftUpdateRequest { files: Record<string, string> }",
+          "response": "SetupSession"
+        },
+        {
+          "method": "POST",
+          "path": "/plugins/setup-sessions/:sessionId/test",
+          "purpose": "Test the plugin in a sandbox environment",
+          "request": "TestRequest { input: unknown }",
+          "response": "TestResult { output: unknown, logs: string[] }"
+        },
+        {
+          "method": "POST",
+          "path": "/plugins/setup-sessions/:sessionId/install",
+          "purpose": "Install the plugin to the daemon",
+          "response": "InstallResult { pluginId: string, version: string }"
+        },
+        {
+          "method": "POST",
+          "path": "/plugins/setup-sessions/:sessionId/icon",
+          "purpose": "Upload plugin icon",
+          "request": "multipart/form-data with icon file",
+          "response": "{ iconUrl: string }"
+        },
+        {
+          "method": "GET",
+          "path": "/plugins/setup-sessions/:sessionId/file/:filePath",
+          "purpose": "Get a specific file from the plugin draft",
+          "response": "File content"
+        },
+        {
+          "method": "POST",
+          "path": "/plugins/setup-sessions/:sessionId/allow-run",
+          "purpose": "Grant permission for plugin to run",
+          "request": "{ allowed: boolean }",
+          "response": "{ success: true }"
+        },
+        {
+          "method": "POST",
+          "path": "/plugins/setup-sessions/:sessionId/capture",
+          "purpose": "Capture plugin output for debugging",
+          "response": "CaptureResult { logs: string[], screenshots?: string[] }"
+        }
+      ],
+      "keyInterfaces": {
+        "SetupSession": {
+          "id": "string",
+          "name": "string",
+          "status": "'draft' | 'testing' | 'installed'",
+          "template": "string?",
+          "files": "Record<string, string>",
+          "manifest": "PluginManifest?",
+          "createdAt": "string",
+          "updatedAt": "string"
+        },
+        "PluginManifest": {
+          "id": "string",
+          "name": "string",
+          "version": "string",
+          "description": "string",
+          "author": "string",
+          "entryPoint": "string",
+          "permissions": "string[]",
+          "icon": "string?"
+        }
+      }
+    },
+    "4_projectAgentRoutes": {
+      "basePath": "/projects",
+      "description": "Project management, agent runtimes, checkpoints, and interactive stories",
+      "routes": [
+        {
+          "category": "Projects",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/projects",
+              "purpose": "List all projects",
+              "response": "ProjectSummary[]"
+            },
+            {
+              "method": "POST",
+              "path": "/projects",
+              "purpose": "Create a new project",
+              "request": "CreateProjectRequest { name: string, type: 'game' | 'asset-canvas' | 'interactive-story', template?: string }",
+              "response": "ProjectState"
+            },
+            {
+              "method": "GET",
+              "path": "/projects/:projectId",
+              "purpose": "Get project details",
+              "response": "ProjectState"
+            },
+            {
+              "method": "DELETE",
+              "path": "/projects/:projectId",
+              "purpose": "Delete a project",
+              "response": "{ success: true }"
+            }
+          ]
+        },
+        {
+          "category": "Agent Runtimes",
+          "basePath": "/agent-runtimes",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/agent-runtimes",
+              "purpose": "List available agent CLI profiles",
+              "response": "AgentRuntimeProfile[]"
+            },
+            {
+              "method": "POST",
+              "path": "/agent-runtimes",
+              "purpose": "Create a new agent runtime profile",
+              "request": "CreateProfileRequest { type: 'claude-code-cli' | 'codex-cli' | 'opencode-cli', name: string, config: ProfileConfig }",
+              "response": "AgentRuntimeProfile"
+            },
+            {
+              "method": "GET",
+              "path": "/agent-runtimes/:profileId",
+              "purpose": "Get agent runtime profile details",
+              "response": "AgentRuntimeProfile"
+            },
+            {
+              "method": "PUT",
+              "path": "/agent-runtimes/:profileId",
+              "purpose": "Update agent runtime profile",
+              "request": "ProfileConfig",
+              "response": "AgentRuntimeProfile"
+            },
+            {
+              "method": "DELETE",
+              "path": "/agent-runtimes/:profileId",
+              "purpose": "Delete agent runtime profile",
+              "response": "{ success: true }"
+            },
+            {
+              "method": "POST",
+              "path": "/agent-runtimes/:profileId/login",
+              "purpose": "Initiate login for agent CLI (OAuth/device flow)",
+              "response": "LoginResult { url: string, code: string }"
+            },
+            {
+              "method": "GET",
+              "path": "/agent-runtimes/:profileId/status",
+              "purpose": "Check agent CLI login status",
+              "response": "AgentStatus { loggedIn: boolean, user?: string, expiresAt?: string }"
+            },
+            {
+              "method": "POST",
+              "path": "/agent-runtimes/:profileId/settings",
+              "purpose": "Update agent CLI settings",
+              "request": "AgentSettings",
+              "response": "AgentSettings"
+            }
+          ]
+        },
+        {
+          "category": "Canvas / Workspace",
+          "basePath": "/projects/:projectId/canvas",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/canvas/workspace",
+              "purpose": "Get canvas workspace state (boards, documents, tables)",
+              "query": "{ knownRevision?: string }",
+              "response": "CanvasWorkspaceDetail"
+            },
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/canvas",
+              "purpose": "Read canvas document",
+              "query": "{ documentId?: string }",
+              "response": "CanvasMarkdownDocument | null"
+            },
+            {
+              "method": "PUT",
+              "path": "/projects/:projectId/canvas",
+              "purpose": "Save canvas document",
+              "request": "{ document: CanvasMarkdownDocument, revision: string }",
+              "response": "CanvasMarkdownDocument"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/canvas/documents",
+              "purpose": "Create new canvas document",
+              "request": "{ title: string }",
+              "response": "CanvasMarkdownDocument"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/canvas/tables",
+              "purpose": "Create new canvas table",
+              "request": "{ title: string }",
+              "response": "CanvasTableDetail"
+            },
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/canvas/tables/:tableId",
+              "purpose": "Get canvas table",
+              "response": "CanvasTableDetail"
+            },
+            {
+              "method": "PUT",
+              "path": "/projects/:projectId/canvas/tables/:tableId",
+              "purpose": "Save canvas table",
+              "request": "{ table: CanvasTableDetail, revision: string }",
+              "response": "CanvasTableDetail"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/canvas/boards",
+              "purpose": "Create new canvas board",
+              "request": "{ name: string }",
+              "response": "CanvasBoard"
+            },
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/canvas/boards/:boardId",
+              "purpose": "Get canvas board",
+              "response": "CanvasBoard"
+            },
+            {
+              "method": "PUT",
+              "path": "/projects/:projectId/canvas/boards/:boardId",
+              "purpose": "Save canvas board",
+              "request": "{ board: CanvasBoard, revision: string }",
+              "response": "CanvasBoard"
+            },
+            {
+              "method": "PATCH",
+              "path": "/projects/:projectId/canvas/boards/:boardId",
+              "purpose": "Rename or move board",
+              "request": "{ name?: string, direction?: -1 | 1 }",
+              "response": "CanvasBoard"
+            },
+            {
+              "method": "DELETE",
+              "path": "/projects/:projectId/canvas/boards/:boardId",
+              "purpose": "Delete canvas board",
+              "response": "{ success: true }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/canvas/boards/:boardId/nodes/:nodeId/generate",
+              "purpose": "Generate content for a canvas node",
+              "response": "{ jobId: string }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/canvas/boards/:boardId/nodes/:nodeId/regenerate",
+              "purpose": "Regenerate from a canvas node onwards",
+              "response": "{ jobId: string }"
+            }
+          ]
+        },
+        {
+          "category": "Checkpoints / Undo",
+          "basePath": "/projects/:projectId/conversations/:conversationId/checkpoints",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/conversations/:conversationId/checkpoints",
+              "purpose": "List checkpoints for a conversation",
+              "response": "Checkpoint[]"
+            },
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/conversations/:conversationId/checkpoints/:checkpointId/changes",
+              "purpose": "Get file changes in a checkpoint",
+              "response": "FileChange[]"
+            },
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/conversations/:conversationId/checkpoints/:checkpointId/files/:filePath",
+              "purpose": "Get file content at checkpoint",
+              "response": "{ content: string, encoding: 'utf8' | 'base64' }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/conversations/:conversationId/checkpoints/:checkpointId/undo",
+              "purpose": "Undo to a checkpoint",
+              "response": "{ version: string, changed: string[] }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/conversations/:conversationId/checkpoints/:checkpointId/reapply",
+              "purpose": "Reapply changes from a checkpoint",
+              "response": "{ version: string, changed: string[] }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/conversations/:conversationId/checkpoints/:checkpointId/restore",
+              "purpose": "Restore workspace to checkpoint state",
+              "response": "{ version: string, changed: string[] }"
+            }
+          ]
+        },
+        {
+          "category": "Interactive Story Upgrade",
+          "basePath": "/projects/:projectId/interactive-story",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/projects/:projectId/interactive-story/upgrade",
+              "purpose": "Check if interactive story needs upgrade to web story",
+              "response": "StoryUpgradeStatus { web: boolean, libraryAssets?: string[] }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/interactive-story/upgrade",
+              "purpose": "Upgrade interactive story to web story format",
+              "response": "StoryUpgradeResult { copiedAssets: string[], missingAssets: string[], rewritten: string[], changed: string[] }"
+            },
+            {
+              "method": "POST",
+              "path": "/projects/:projectId/interactive-story/library-media",
+              "purpose": "Copy missing library media into upgraded web story",
+              "response": "StoryLibraryMediaResult { copiedAssets: string[], missingAssets: string[], changed: string[] }"
+            }
+          ]
+        }
+      ],
+      "keyInterfaces": {
+        "ProjectState": {
+          "id": "string",
+          "name": "string",
+          "type": "'game' | 'asset-canvas' | 'interactive-story'",
+          "workspacePath": "string",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "publication": "PublicationInfo?"
+        },
+        "AgentRuntimeProfile": {
+          "id": "string",
+          "name": "string",
+          "type": "'claude-code-cli' | 'codex-cli' | 'opencode-cli'",
+          "config": "ProfileConfig",
+          "status": "'configured' | 'needs-login' | 'logged-in'"
+        },
+        "CanvasWorkspaceDetail": {
+          "revision": "string",
+          "mainDocumentId": "string?",
+          "documents": "CanvasDocumentSummary[]",
+          "tables": "CanvasTableSummary[]",
+          "boards": "CanvasBoard[]"
+        },
+        "Checkpoint": {
+          "id": "string",
+          "conversationId": "string",
+          "timestamp": "string",
+          "description": "string",
+          "fileCount": "number"
+        }
+      }
+    },
+    "5_mediaGeneration": {
+      "basePath": "/projects/:projectId/canvas/media",
+      "description": "Media generation operations: images, video, 3D, audio, GIF, pixel art",
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/projects/:projectId/canvas/media",
+          "purpose": "Execute a media generation operation",
+          "request": "CanvasMediaRequest",
+          "response": "CanvasMediaResult"
+        },
+        {
+          "method": "GET",
+          "path": "/projects/:projectId/canvas/jobs",
+          "purpose": "List media generation jobs",
+          "response": "MediaJob[]"
+        },
+        {
+          "method": "POST",
+          "path": "/projects/:projectId/canvas/jobs/:jobId/cancel",
+          "purpose": "Cancel a media generation job",
+          "response": "{ success: true }"
+        },
+        {
+          "method": "POST",
+          "path": "/projects/:projectId/canvas/jobs/:jobId/retry",
+          "purpose": "Retry a failed media generation job",
+          "response": "{ jobId: string }"
+        }
+      ],
+      "operations": {
+        "compose-image-layers": {
+          "description": "Compose multiple image layers into a single image",
+          "options": "{ width: number, height: number, layers: ImageLayer[] }",
+          "ImageLayer": "{ x: number, y: number, scale: number, opacity: number, visible: boolean }"
+        },
+        "compose-video": {
+          "description": "Compose image frames into a video",
+          "options": "{ fps: number, format: 'mp4' | 'gif' }"
+        },
+        "compose-gif": {
+          "description": "Compose image frames into a GIF",
+          "options": "{ fps: number }"
+        },
+        "split-image-grid": {
+          "description": "Split an image into a grid of sub-images",
+          "options": "{ columns: number, rows: number, selectedFrames?: number[], format: 'png' | 'jpg' | 'webp' }"
+        },
+        "video-frame-strip": {
+          "description": "Extract frames from a video as a strip/grid",
+          "options": "{ fps?: number, startTime?: number, duration?: number, selectedFrames?: number[], format: 'png' | 'jpg' }"
+        },
+        "crop-image": {
+          "description": "Crop an image",
+          "options": "{ left: number, top: number, width: number, height: number, format?: 'png' | 'jpg' | 'webp' }"
+        },
+        "extract-gif-frames": {
+          "description": "Extract individual frames from a GIF",
+          "options": "{}"
+        },
+        "fix-pixel-art": {
+          "description": "Fix pixel art artifacts (clean up, enforce grid)",
+          "options": "{}"
+        },
+        "check-pixel-art": {
+          "description": "Validate pixel art against expectations",
+          "options": "{ width?: number, height?: number, colors?: number, baseline?: number, outline?: string }"
+        },
+        "transcribe-audio": {
+          "description": "Transcribe audio to text",
+          "options": "{ language?: string (ISO 639 code) }"
+        }
+      ],
+      "keyInterfaces": {
+        "CanvasMediaRequest": {
+          "boardId": "string?",
+          "operation": "CanvasMediaOperation",
+          "assetIds": "string[]",
+          "options": "MediaOperationOptions"
+        },
+        "CanvasMediaOperation": "'compose-image-layers' | 'compose-video' | 'compose-gif' | 'split-image-grid' | 'video-frame-strip' | 'crop-image' | 'extract-gif-frames' | 'fix-pixel-art' | 'check-pixel-art' | 'transcribe-audio'",
+        "CanvasMediaResult": "{ kind: 'asset', assetId: string, name: string, mediaType: string } | { kind: 'assets', assets: Array<{ assetId: string, name: string, mediaType: string }> } | { kind: 'download', path: string, name: string, mediaType: string, frameCount?: number } | { kind: 'text', text: string } | { kind: 'pixel-check', checks: PixelArtCheckBatch }",
+        "ImageLayer": {
+          "x": "number",
+          "y": "number",
+          "scale": "number",
+          "opacity": "number",
+          "visible": "boolean"
+        }
+      }
+    }
+  },
+  "additionalRoutes": {
+    "assetLibrary": {
+      "basePath": "/library",
+      "routes": [
+        { "method": "GET", "path": "/library/assets", "purpose": "List all library assets", "response": "AssetSummary[]" },
+        { "method": "POST", "path": "/library/assets", "purpose": "Add asset to library", "request": "multipart/form-data", "response": "Asset" },
+        { "method": "GET", "path": "/library/assets/:assetId", "purpose": "Get asset details", "response": "Asset" },
+        { "method": "DELETE", "path": "/library/assets/:assetId", "purpose": "Delete asset from library", "response": "{ success: true }" },
+        { "method": "GET", "path": "/library/sources", "purpose": "List asset sources", "response": "AssetSource[]" },
+        { "method": "POST", "path": "/library/sources", "purpose": "Add asset source", "request": "{ type: 'url' | 'upload', url?: string }", "response": "AssetSource" },
+        { "method": "POST", "path": "/library/upload", "purpose": "Upload file to library", "request": "multipart/form-data", "response": "Asset" }
+      ]
+    },
+    "mcpConnections": {
+      "basePath": "/connections",
+      "routes": [
+        { "method": "GET", "path": "/connections", "purpose": "List MCP connections", "response": "McpConnection[]" },
+        { "method": "POST", "path": "/connections", "purpose": "Create MCP connection", "request": "McpConnectionConfig", "response": "McpConnection" },
+        { "method": "GET", "path": "/connections/:connectionId", "purpose": "Get MCP connection details", "response": "McpConnection" },
+        { "method": "PUT", "path": "/connections/:connectionId", "purpose": "Update MCP connection", "request": "McpConnectionConfig", "response": "McpConnection" },
+        { "method": "DELETE", "path": "/connections/:connectionId", "purpose": "Delete MCP connection", "response": "{ success: true }" },
+        { "method": "GET", "path": "/connections/:connectionId/definition", "purpose": "Get MCP server definition (tools, resources, prompts)", "response": "McpDefinition" },
+        { "method": "POST", "path": "/connections/:connectionId/test", "purpose": "Test MCP connection", "response": "{ success: boolean, tools?: McpTool[] }" },
+        { "method": "POST", "path": "/connections/:connectionId/auth", "purpose": "Authenticate MCP connection", "request": "{ credentials: Record<string, string> }", "response": "{ success: boolean }" }
+      ]
+    },
+    "openaiImages": {
+      "basePath": "/settings/models/providers/openai/images",
+      "routes": [
+        { "method": "GET", "path": "/settings/models/providers/openai/images/connection", "purpose": "Get OpenAI image connection config", "response": "OpenAIImageConnection" },
+        { "method": "PUT", "path": "/settings/models/providers/openai/images/connection", "purpose": "Update OpenAI image connection config", "request": "OpenAIImageConnection", "response": "OpenAIImageConnection" },
+        { "method": "GET", "path": "/settings/models/providers/openai/images/models", "purpose": "Discover available OpenAI image models", "response": "{ models: string[] }" }
+      ]
+    },
+    "community": {
+      "basePath": "/community",
+      "routes": [
+        { "method": "GET", "path": "/community/games", "purpose": "List community games", "query": "{ metrics?: boolean, limit?: number, excludeGameId?: string }", "response": "CommunityGamesResponse" },
+        { "method": "GET", "path": "/community/games/:gameId", "purpose": "Get community game details", "query": "{ metrics?: boolean }", "response": "CommunityGame" },
+        { "method": "GET", "path": "/community/authors/:authorId", "purpose": "Get author profile", "response": "AuthorProfile" },
+        { "method": "GET", "path": "/community/me/games", "purpose": "Get current user's games", "response": "UserGamesProfile" },
+        { "method": "GET", "path": "/community/games/:gameId/deployments/:deploymentId/cover", "purpose": "Get game cover image", "response": "image/webp" },
+        { "method": "PUT", "path": "/community/games/:gameId/like", "purpose": "Like/unlike a game", "request": "{ liked: boolean, accessToken: string }", "response": "{ success: true }" },
+        { "method": "GET", "path": "/community/games/:gameId/comments", "purpose": "Get game comments", "query": "{ cursor?: string }", "response": "CommentsResponse" },
+        { "method": "POST", "path": "/community/games/:gameId/comments", "purpose": "Add comment to game", "request": "{ accessToken: string, body: string }", "response": "Comment" },
+        { "method": "DELETE", "path": "/community/comments/:commentId", "purpose": "Delete comment", "request": "{ accessToken: string }", "response": "{ success: true }" },
+        { "method": "DELETE", "path": "/community/games/:gameId", "purpose": "Unpublish game", "request": "{ accessToken: string }", "response": "{ success: true }" },
+        { "method": "PUT", "path": "/community/games/:gameId", "purpose": "Update game title/description", "request": "{ title: string, description?: string, accessToken: string }", "response": "{ title: string, description: string }" },
+        { "method": "PUT", "path": "/community/games/:gameId/name", "purpose": "Rename game", "request": "{ name: string, accessToken: string }", "response": "{ name: string, pageUrl: string }" },
+        { "method": "GET", "path": "/community/game-names/:name", "purpose": "Check game name availability", "query": "{ gameId: string }", "response": "{ available: boolean }" }
+      ]
+    },
+    "diagnostics": {
+      "basePath": "/diagnostics",
+      "routes": [
+        { "method": "GET", "path": "/diagnostics/export", "purpose": "Export diagnostics as ZIP (logs + system.json)", "response": "application/zip" }
+      ]
+    },
+    "canvasFiles": {
+      "basePath": "/projects/:projectId/canvas",
+      "routes": [
+        { "method": "POST", "path": "/projects/:projectId/canvas/files", "purpose": "Import file into workspace", "query": "{ name: string, directory?: string }", "request": "application/octet-stream", "response": "{ path: string }" },
+        { "method": "POST", "path": "/projects/:projectId/canvas/folders", "purpose": "Create import folder", "request": "{ name: string }", "response": "{ path: string }" },
+        { "method": "POST", "path": "/projects/:projectId/canvas/documents/:documentId/images", "purpose": "Insert asset into document", "request": "{ assetId: string }", "response": "{ success: true }" },
+        { "method": "POST", "path": "/projects/:projectId/canvas/assets/:assetId/library", "purpose": "Export canvas asset to library", "response": "Asset" }
+      ]
+    }
+  }
+}

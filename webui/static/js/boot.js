@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, boot.js: The walkthrough, the kernel, wiring and start-up.
+/* Comet page, boot.js: The walkthrough, the kernel, wiring and start-up.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- the first-run walkthrough ----------------
@@ -8,7 +8,7 @@
 var TOUR = [
   ["folder-btn", "Pick a folder", "This is the project the agent works in. It reads and changes files only inside it."],
   ["input", "Say what you want", "Describe the change in plain words, like you would to a colleague. Type / for commands and @ to point at a file."],
-  ["perm-btn", "Choose how much it asks", "Manual asks before every change. Auto lets CodeMonkey decide what is safe. Switch any time with Shift Tab."],
+  ["perm-btn", "Choose how much it asks", "Manual asks before every change. Auto lets Comet decide what is safe. Switch any time with Shift Tab."],
   ["model-btn", "Pick a model", "Only the models that are running right now are listed. Effort sets how long it thinks before answering."],
   ["activity-btn", "Look beside the chat", "Changes, Terminal, Browser and more open here, next to the conversation."],
   ["settings-btn", "Settings", "Models, permissions and the look live here. The defaults are fine to start with."]
@@ -128,7 +128,7 @@ PAGES.advanced = function (pane) {
         closeSettings();
       });
     }, "danger")));
-  pane.appendChild(row("srow", "Reset settings", "Back to how CodeMonkey was first installed. Sessions and memory are kept.",
+  pane.appendChild(row("srow", "Reset settings", "Back to how Comet was first installed. Sessions and memory are kept.",
     button("Reset", function () {
       askConfirm("Reset all settings?", "Permissions, limits, rates and appearance go back to their defaults.", "Reset", function () {
         api("POST", "/api/settings/reset", {}).then(function (st) {
@@ -254,7 +254,7 @@ function wire() {
         b.onclick = function () { b.disabled = true; b.textContent = "Updating…"; window.desktop.installUpdate(); };
         $("pane-anchor").parentElement.insertBefore(b, $("pane-anchor"));
       }
-      b.title = "CodeMonkey " + version + " is ready";
+      b.title = "Comet " + version + " is ready";
     });
   }
   $("inspector-close").onclick = function () { showActivity(false); };
@@ -644,7 +644,7 @@ function init() {
       m = location.hash.match(/menu=([\w-]+)/);
       if (m && MENU_BUILDERS[m[1]]) setTimeout(function () { openMenu(m[1]); }, 600);
     }).catch(function (err) {
-      document.body.textContent = "CodeMonkey could not reach its server: " + err.message;
+      document.body.textContent = "Comet could not reach its server: " + err.message;
     });
 }
 

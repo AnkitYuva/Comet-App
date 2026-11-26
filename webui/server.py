@@ -22,6 +22,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
 
 from .events import frame_of, sse_frame
+from .providers import ProviderType
+import keystore
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
@@ -304,11 +306,11 @@ class WebHandler(BaseHTTPRequestHandler):
         note_html = f"<p class=e>{note}</p>" if note else ""
         page = (
             "<!doctype html><html lang=en><meta charset=utf-8>"
-            "<meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'><title>CodeMonkey</title>"
+            "<meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'><title>Comet</title>"
             "<meta name=theme-color content='#15130f'><meta name=apple-mobile-web-app-capable content=yes>"
             "<meta name=mobile-web-app-capable content=yes>"
             "<meta name=apple-mobile-web-app-status-bar-style content=black>"
-            "<meta name=apple-mobile-web-app-title content=CodeMonkey>"
+            "<meta name=apple-mobile-web-app-title content=Comet>"
             "<link rel=apple-touch-icon href=/icon-180.png><link rel=manifest href=/manifest.webmanifest>"
             "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#15130f;"
             "color:#f1ebe1;font:16px/1.5 system-ui,sans-serif}form{width:min(340px,86vw);text-align:center}"
@@ -317,7 +319,7 @@ class WebHandler(BaseHTTPRequestHandler):
             "background:#24201a;color:#f1ebe1;font:28px ui-monospace,monospace;text-align:center;"
             "letter-spacing:.3em;outline:0}input:focus{border-color:#d26a43}button{margin-top:12px;width:100%;"
             "height:48px;border-radius:12px;border:0;background:#d26a43;color:#1a0f0a;font:600 16px system-ui}"
-            ".e{color:#e28a80}</style><form method=post action=/pair><h1>Code<i>Monkey</i></h1>"
+            ".e{color:#e28a80}</style><form method=post action=/pair><h1>Comet</h1>"
             "<p>Enter the 6-digit code shown on your computer, in Settings.</p>" + note_html +
             "<input name=code inputmode=numeric autocomplete=one-time-code maxlength=7 autofocus "
             "aria-label='6-digit code'><button>Connect</button></form></html>"
@@ -347,7 +349,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if self._has_key():
             return False
         if path.startswith("/api/"):
-            self._error("this CodeMonkey is private: pair this device first", 401)
+            self._error("this Comet is private: pair this device first", 401)
         else:
             self._pair_page()
         return True
@@ -483,10 +485,10 @@ class WebHandler(BaseHTTPRequestHandler):
                 first = lambda k: (query.get(k) or [""])[0]  # noqa: E731
                 try:
                     name = self.app.mcp.signed_in(first("state"), first("code"), first("error"))
-                    note = f"Signed in to {html.escape(name)}. You can close this tab and go back to CodeMonkey."
+                    note = f"Signed in to {html.escape(name)}. You can close this tab and go back to Comet."
                 except ValueError as exc:
                     note = "The sign-in did not work: " + html.escape(str(exc))
-                page = ("<!doctype html><meta charset=utf-8><title>CodeMonkey</title><body style='font:16px "
+                page = ("<!doctype html><meta charset=utf-8><title>Comet</title><body style='font:16px "
                         "system-ui,sans-serif;background:#15130f;color:#f1ebe1;display:grid;place-items:center;"
                         f"min-height:90vh'><p>{note}</p>").encode("utf-8")
                 self.send_response(200)
@@ -506,8 +508,12 @@ class WebHandler(BaseHTTPRequestHandler):
                 return self._serve_static(path[1:])
             if path.startswith("/js/") and path.count("/") == 2 and path.endswith(".js"):   # the page's scripts
                 return self._serve_static(path[1:])
+            if path.startswith("/frontend/") and os.path.splitext(path)[1] in _STATIC_TYPES:   # React frontend build
+                return self._serve_static(path[1:])
             if path == "/api/config":
                 return self._json(self.app.config_snapshot())
+            if path == "/api/game-studio":
+                return self._json(self.app.game_studio.status())
             if path == "/api/models/live":   # what a model server on this computer is doing now (modellive.py)
                 from .modellive import live
 
@@ -554,7 +560,47 @@ class WebHandler(BaseHTTPRequestHandler):
                 return self._json(
                     self.app.usage.summary(self.app.settings.get("cost_rates") or {})
                 )
-            if path == "/api/updates":   # is there a newer CodeMonkey (the last answer)
+            if path == "/api/models/catalog":
+                return self._json(self.app.providers.get_model_catalog())
+            if path == "/api/local-models":
+                if self._remote():
+                    return self._error("local model runners can only be checked on this computer", 403)
+                return self._json(self.app.providers.discover_local_providers())
+            m = re.fullmatch(r"/api/local-models/([^/]+)/status", path)
+            if m:
+                if self._remote():
+                    return self._error("local model runners can only be checked on this computer", 403)
+                runner = urllib.parse.unquote(m.group(1))
+                discovered = self.app.providers.discover_local_providers()
+                if runner not in discovered:
+                    return self._error("unknown local model runner", 404)
+                return self._json(discovered[runner])
+            m = re.fullmatch(r"/api/providers/([^/]+)/(health|models)", path)
+            if m:
+                name = urllib.parse.unquote(m.group(1))
+                if name not in self.app.config.providers:
+                    return self._error("unknown provider", 404)
+                if m.group(2) == "health":
+                    return self._json(self.app.providers.health_check(name))
+                return self._json(self.app.providers.fetch_models(name))
+            if path == "/api/freellmapi/status":
+                if self._remote():
+                    return self._error("freellmapi status can only be checked on this computer", 403)
+                return self._json(self.app.freellmapi.status())
+            if path in ("/api/freellmapi/catalog", "/api/freellmapi/providers"):
+                name = next(
+                    (provider_name for provider_name, entry in self.app.config.providers.items()
+                     if entry.get("provider_type") == ProviderType.FREELLAPI.value),
+                    None,
+                )
+                if not name:
+                    return self._error("FreeLLMAPI provider is not configured", 404)
+                if path.endswith("/catalog"):
+                    return self._json(self.app.providers.get_freellmapi_catalog(name))
+                return self._json({"providers": self.app.providers.fetch_freellmapi_providers(name)})
+            if path == "/api/providers":
+                return self._json(self.app.providers.list_all())
+            if path == "/api/updates":   # is there a newer Comet (the last answer)
                 return self._json(self.app.updates.status())
             if path == "/api/about":
                 return self._json(self.app.about())
@@ -888,8 +934,15 @@ class WebHandler(BaseHTTPRequestHandler):
         if not self._own_origin():
             return self._error("requests from other pages are not accepted", 403)
         if not self._has_key():
-            return self._error("this CodeMonkey is private: pair this device first", 401)
+            return self._error("this Comet is private: pair this device first", 401)
         try:
+            if path == "/api/game-studio/start":
+                if self._remote():
+                    return self._error("Game Studio can only be started on this computer", 403)
+                try:
+                    return self._json(self.app.game_studio.start())
+                except RuntimeError as exc:
+                    return self._error(str(exc), 409)
             if path == "/api/anywhere":
                 if self._remote():
                     return self._error("only on the computer itself", 403)
@@ -1269,9 +1322,24 @@ class WebHandler(BaseHTTPRequestHandler):
                 body = self._read_json()
                 try:
                     if path == "/api/providers":
-                        result = self.app.providers.save(
-                            body.get("name", ""), body.get("base_url", ""), body.get("models") or [],
-                            body.get("client", "openai"), body.get("key", ""), bool(body.get("vision")))
+                        provider_type = body.get("provider_type", "custom")
+                        if provider_type == "managed":
+                            result = self.app.providers.save_managed(
+                                body.get("provider_id", ""), body.get("key", ""), body.get("base_url", ""))
+                        elif provider_type == "local":
+                            result = self.app.providers.save_local(
+                                body.get("name", ""), body.get("runner", ""),
+                                body.get("base_url", ""), body.get("models") or [],
+                                body.get("start_command", ""), body.get("health_check_url", ""))
+                        elif provider_type == "freellmapi":
+                            result = self.app.providers.save_freellmapi(
+                                body.get("name", ""), body.get("base_url", ""),
+                                body.get("key", ""), body.get("enabled_providers") or [],
+                                body.get("health_check_interval", 60))
+                        else:  # custom
+                            result = self.app.providers.save(
+                                body.get("name", ""), body.get("base_url", ""), body.get("models") or [],
+                                body.get("client", "openai"), body.get("key", ""), bool(body.get("vision")))
                     else:
                         name = urllib.parse.unquote(path.split("/")[3])
                         result = self.app.providers.set_key(name, body.get("key", ""))
@@ -1281,15 +1349,77 @@ class WebHandler(BaseHTTPRequestHandler):
                     return self._error(str(exc), 400)
                 self.app.bus.emit("settings", {})
                 return self._json(result)
+            if path in ("/api/freellmapi/start", "/api/freellmapi/stop", "/api/freellmapi/restart"):
+                if self._remote():
+                    return self._error("freellmapi can only be managed on this computer", 403)
+                action = path.rsplit("/", 1)[-1]
+                return self._json(getattr(self.app.freellmapi, action)())
+            if path in ("/api/freellmapi/sync", "/api/providers/freellmapi/sync"):
+                if self._remote():
+                    return self._error("freellmapi sync can only be run on this computer", 403)
+                try:
+                    return self._json(self.app.get_freellmapi_catalog())
+                except ValueError as exc:
+                    return self._error(str(exc), 404)
+            m = re.fullmatch(r"/api/local-models/([^/]+)/(start|stop|pull)", path)
+            if m:
+                if self._remote():
+                    return self._error("local model runners can only be managed on this computer", 403)
+                runner, action = urllib.parse.unquote(m.group(1)), m.group(2)
+                provider_name = next(
+                    (name for name, entry in self.app.config.providers.items()
+                     if entry.get("provider_type") == ProviderType.LOCAL.value
+                     and entry.get("runner") == runner),
+                    None,
+                )
+                if not provider_name:
+                    return self._error("local model runner is not configured as a provider", 404)
+                body = self._read_json()
+                try:
+                    if action == "start":
+                        status = self.app.providers.discover_local_providers().get(runner, {})
+                        if status.get("is_running"):
+                            return self._json({"name": provider_name, "status": "already_running",
+                                               "models": status.get("models", [])})
+                        result = self.app.providers.start_local_provider(provider_name)
+                    elif action == "stop":
+                        result = self.app.providers.stop_local_provider(provider_name)
+                    else:
+                        result = self.app.providers.post_local_model_action(
+                            provider_name, "pull", body.get("model", ""))
+                except (KeyError, ValueError) as exc:
+                    return self._error(str(exc), 400)
+                return self._json(result)
+            m = re.fullmatch(r"/api/providers/([^/]+)/models/pull", path)
+            if m:
+                if self._remote():
+                    return self._error("local models can only be changed on this computer", 403)
+                name = urllib.parse.unquote(m.group(1))
+                if name not in self.app.config.providers:
+                    return self._error("unknown provider", 404)
+                if self.app.config.providers[name].get("provider_type") != ProviderType.LOCAL.value:
+                    return self._error("model pull only supported for local providers", 400)
+                body = self._read_json()
+                try:
+                    result = self.app.providers.post_local_model_action(
+                        name, "pull", body.get("model", ""))
+                except (KeyError, ValueError) as exc:
+                    return self._error(str(exc), 400)
+                return self._json(result)
+            if path in ("/api/providers/freellmapi/start", "/api/providers/freellmapi/stop"):
+                if self._remote():
+                    return self._error("freellmapi can only be managed on this computer", 403)
+                action = path.rsplit("/", 1)[-1]
+                return self._json(getattr(self.app.freellmapi, action)())
             m = re.fullmatch(r"/api/providers/([^/]+)/start", path)
-            if m:   # the command that starts this server when CodeMonkey opens
+            if m:   # the command that starts this server when Comet opens
                 if self._remote():
                     return self._error("A start command can only be set on this computer", 403)
                 body = self._read_json()
                 try:
                     result = self.app.providers.set_start(urllib.parse.unquote(m.group(1)), body.get("command", ""))
                 except KeyError:
-                    return self._error("only servers added in Settings can start with CodeMonkey", 404)
+                    return self._error("only servers added in Settings can start with Comet", 404)
                 except ValueError as exc:
                     return self._error(str(exc), 400)
                 self.app.bus.emit("settings", {})
@@ -1672,7 +1802,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if not self._own_origin():
             return self._error("requests from other pages are not accepted", 403)
         if not self._has_key():
-            return self._error("this CodeMonkey is private: pair this device first", 401)
+            return self._error("this Comet is private: pair this device first", 401)
         m = re.fullmatch(r"/api/plugins/([^/]+)", path)
         if m:
             if self._remote():
@@ -1710,6 +1840,290 @@ class WebHandler(BaseHTTPRequestHandler):
                 return self._error("unknown provider", 404)
             self.app.bus.emit("settings", {})
             return self._json(result)
+        if path == "/api/providers" or path.startswith((
+            "/api/providers/", "/api/freellmapi/", "/api/local-models/",
+            "/api/chat/completions", "/v1/",
+        )) or path == "/api/models/catalog":
+            return self._error("method not allowed", 405)
+        # --- /api/providers/* routes end ---
+
+        # --- /api/providers routes ---
+        m = re.fullmatch(r"/api/providers", path)
+        if m:
+            # GET /api/providers - list all providers
+            return self._json(self.app.providers.list_all())
+        # --- /api/providers routes end ---
+
+        # --- /api/providers/:id routes ---
+        m = re.fullmatch(r"/api/providers/([^/]+)", path)
+        if m:
+            name = urllib.parse.unquote(m.group(1))
+            provider_entry = self.app.providers.app.config.providers.get(name)
+            if provider_entry is None:
+                return self._error("unknown provider", 404)
+            ptype = provider_entry.get("provider_type", "custom")
+            # GET /api/providers/:id/health
+            m = re.fullmatch(r"/api/providers/([^/]+)/health", path)
+            if m:
+                return self._json(self.app.providers.health_check(name))
+            # GET /api/providers/:id/models
+            m = re.fullmatch(r"/api/providers/([^/]+)/models", path)
+            if m:
+                return self._json(self.app.providers.fetch_models(name))
+            # POST /api/providers/:id/start
+            m = re.fullmatch(r"/api/providers/([^/]+)/start", path)
+            if m:
+                if ptype == ProviderType.LOCAL.value:
+                    return self._json(self.app.providers.start_local_provider(name))
+                elif ptype == ProviderType.FREELLAPI.value:
+                    return self._json(self.app.post_freellmapi_action("start"))
+                return self._error(f"start not supported for {ptype} provider", 400)
+            # POST /api/providers/:id/stop
+            m = re.fullmatch(r"/api/providers/([^/]+)/stop", path)
+            if m:
+                if ptype == ProviderType.LOCAL.value:
+                    return self._json(self.app.providers.stop_local_provider(name))
+                elif ptype == ProviderType.FREELLAPI.value:
+                    return self._json(self.app.post_freellmapi_action("stop"))
+                return self._error(f"stop not supported for {ptype} provider", 400)
+            # POST /api/providers/:id/models/pull
+            m = re.fullmatch(r"/api/providers/([^/]+)/models/pull", path)
+            if m:
+                if ptype != ProviderType.LOCAL.value:
+                    return self._error("model pull only supported for local providers", 400)
+                runner = provider_entry.get("runner", "")
+                return self._json(self.app.post_local_model_action(runner, "start"))
+            return self._error("unknown subroute", 404)
+        # --- /api/providers/:id routes end ---
+
+        # GET /api/models/catalog - unified model catalog (all providers)
+        m = re.fullmatch(r"/api/models/catalog", path)
+        if m:
+            from .providers import Providers
+            return self._json(self.app.providers.get_model_catalog())
+        # --- /api/models/catalog end ---
+
+        # POST /api/chat/completions - unified chat completion
+        m = re.fullmatch(r"/api/chat/completions", path)
+        if m:
+            if self._remote():
+                return self._error("chat completions can only be sent on this computer", 403)
+            body = self._read_json()
+            # Route to the correct provider based on the model or provider in the payload
+            model = body.get("model") or ""
+            provider = body.get("provider") or ""
+            # Simple routing: if provider specified, use it; otherwise try to find from catalog
+            if provider:
+                # Use specified provider
+                entry = self.app.providers.app.config.providers.get(provider)
+                if entry is None:
+                    return self._error("unknown provider", 404)
+                # Delegate to the provider's chat completion - but we need to handle this
+                # For now, return an error indicating routing is needed
+                return self._error("chat completion routing to specific provider not yet implemented", 501)
+            # Try to find provider from model catalog
+            catalog = self.app.providers.get_model_catalog()
+            found_provider = None
+            for model_id, info in catalog.items():
+                if model_id == model or model_id.startswith(f"{model}:"):
+                    found_provider = info.get("provider")
+                    break
+            if found_provider:
+                entry = self.app.providers.app.config.providers.get(found_provider)
+                if entry is None:
+                    return self._error("unknown provider", 404)
+                return self._json({"message": f"Chat completion would be routed to {found_provider}", "model": model})
+            return self._error("unknown model", 404)
+        # --- /api/chat/completions end ---
+
+        # POST /v1/chat/completions - OpenAI-compatible chat completions
+        m = re.fullmatch(r"/v1/chat/completions", path)
+        if m:
+            # Auth check for OpenAI-compatible endpoint
+            auth_header = self.headers.get("Authorization", "")
+            auth_key = self.app.settings.get("api_key", "")
+            if auth_key and (not auth_header.startswith("Bearer ") or auth_header[7:] != auth_key):
+                return self._json({"error": {"message": "Invalid API key", "type": "authentication_error"}}, status=401)
+
+            body = self._read_json()
+            # Validate required fields
+            messages = body.get("messages")
+            if not messages or not isinstance(messages, list):
+                return self._json({"error": {"message": "messages is required", "type": "invalid_request_error"}}, status=400)
+
+            model = body.get("model")
+            if not model:
+                return self._json({"error": {"message": "model is required", "type": "invalid_request_error"}}, status=400)
+
+            # Find provider for model
+            catalog = self.app.providers.get_model_catalog()
+            model_info = catalog.get(model)
+            if not model_info:
+                # Try prefix match
+                for mid, info in catalog.items():
+                    if mid.endswith(f":{model}") or mid == model:
+                        model_info = info
+                        break
+
+            if not model_info:
+                return self._json({"error": {"message": f"Model not found: {model}", "type": "invalid_request_error"}}, status=404)
+
+            provider_name = model_info.get("provider")
+            if not provider_name:
+                return self._json({"error": {"message": f"No provider for model: {model}", "type": "internal_error"}}, status=500)
+
+            entry = self.app.config.providers.get(provider_name)
+            if not entry:
+                return self._json({"error": {"message": f"Provider not configured: {provider_name}", "type": "internal_error"}}, status=500)
+
+            base_url = entry.get("base_url", "").rstrip("/")
+            if not base_url:
+                return self._json({"error": {"message": f"Provider has no base URL: {provider_name}", "type": "internal_error"}}, status=500)
+
+            # Get API key
+            key_status = self.app.providers.key_status(provider_name)
+            api_key = None
+            if key_status["source"] == "env":
+                api_key = os.environ.get(key_status["env"], "")
+            elif key_status["source"] == "stored":
+                api_key = keystore.get(provider_name)
+
+            # Forward request to provider
+            forward_body = {k: v for k, v in body.items() if k != "model"}
+            forward_body["model"] = model
+
+            url = f"{base_url}/chat/completions"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(forward_body).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "Comet-OpenAI-Compatible",
+                },
+                method="POST",
+            )
+            if api_key:
+                req.add_header("Authorization", f"Bearer {api_key}")
+
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    response_data = json.loads(resp.read().decode("utf-8"))
+                    return self._json(response_data)
+            except urllib.error.HTTPError as e:
+                error_body = e.read().decode("utf-8", "replace")
+                return self._json({"error": {"message": f"Provider error: {error_body}", "type": "provider_error"}}, status=502)
+            except Exception as e:
+                return self._json({"error": {"message": str(e), "type": "internal_error"}}, status=500)
+        # --- /v1/chat/completions end ---
+
+        # GET /v1/models - OpenAI-compatible models list
+        m = re.fullmatch(r"/v1/models", path)
+        if m:
+            # Auth check
+            auth_header = self.headers.get("Authorization", "")
+            auth_key = self.app.settings.get("api_key", "")
+            if auth_key and (not auth_header.startswith("Bearer ") or auth_header[7:] != auth_key):
+                return self._json({"error": {"message": "Invalid API key", "type": "authentication_error"}}, status=401)
+
+            catalog = self.app.providers.get_model_catalog()
+            models = []
+            for model_id, info in catalog.items():
+                models.append({
+                    "id": model_id,
+                    "object": "model",
+                    "created": int(time.time()),
+                    "owned_by": info.get("provider", "comet"),
+                    "permission": [],
+                    "root": model_id,
+                    "parent": None,
+                })
+
+            return self._json({
+                "object": "list",
+                "data": models,
+            })
+        # --- /v1/models end ---
+
+        # GET /api/freellmapi/status - freellmapi proxy status
+        m = re.fullmatch(r"/api/freellmapi/status", path)
+        if m:
+            if self._remote():
+                return self._error("freellmapi status can only be checked on this computer", 403)
+            return self._json(self.app.freellmapi.status())
+        # --- /api/freellmapi/status end ---
+
+        # POST /api/freellmapi/sync - sync freellmapi catalog
+        m = re.fullmatch(r"/api/freellmapi/sync", path)
+        if m:
+            if self._remote():
+                return self._error("freellmapi sync can only be run on this computer", 403)
+            return self._json(self.app.get_freellmapi_catalog())
+        # --- /api/freellmapi/sync end ---
+
+        # --- /api/local-models/* routes ---
+        m = re.fullmatch(r"/api/local-models/([^/]+)/status", path)
+        if m:
+            runner_name = m.group(1)
+            local = self.app.local_runners
+            if runner_name == "ollama":
+                return self._json(local.ollama.status())
+            elif runner_name == "lmstudio":
+                return self._json(local.lmstudio.status())
+            elif runner_name == "llama.cpp":
+                return self._json({"state": "manual", "message": "Started per-model via Models class"})
+            return self._error("unknown local model runner", 404)
+        m = re.fullmatch(r"/api/local-models/([^/]+)/start", path)
+        if m:
+            runner_name = m.group(1)
+            local = self.app.local_runners
+            if runner_name == "ollama":
+                return self._json(local.start_runner("ollama"))
+            elif runner_name == "lmstudio":
+                return self._json(local.start_runner("lmstudio"))
+            elif runner_name == "llama.cpp":
+                return {"state": "manual", "message": "llama.cpp started per-model via Models class"}
+            return self._error("unknown local model runner", 404)
+        m = re.fullmatch(r"/api/local-models/([^/]+)/stop", path)
+        if m:
+            runner_name = m.group(1)
+            local = self.app.local_runners
+            if runner_name == "ollama":
+                return self._json(local.stop_runner("ollama"))
+            return self._error("stop not supported for this runner", 404)
+        m = re.fullmatch(r"/api/local-models/([^/]+)/pull", path)
+        if m:
+            model_name = urllib.parse.unquote(query.get("model") or [""])[0] if query else ""
+            return self._json({"status": "pull not yet implemented for this runner"})
+        # --- /api/local-models/* routes end ---
+
+        # --- /api/freellmapi/* routes ---
+        m = re.fullmatch(r"/api/freellmapi/start", path)
+        if m:
+            if self._remote():
+                return self._error("freellmapi server can only be started on this computer", 403)
+            return self._json(self.app.freellmapi.start())
+        m = re.fullmatch(r"/api/freellmapi/stop", path)
+        if m:
+            if self._remote():
+                return self._error("freellmapi server can only be stopped on this computer", 403)
+            return self._json(self.app.freellmapi.stop())
+        m = re.fullmatch(r"/api/freellmapi/restart", path)
+        if m:
+            if self._remote():
+                return self._error("freellmapi server can only be restarted on this computer", 403)
+            return self._json(self.app.freellmapi.restart())
+        m = re.fullmatch(r"/api/freellmapi/status", path)
+        if m:
+            return self._json(self.app.freellmapi.status())
+        m = re.fullmatch(r"/api/freellmapi/catalog", path)
+        if m:
+            from .freellmapi_client import FreellmapiClient
+            return self._json(FreellmapiClient(self.app).get_catalog())
+        m = re.fullmatch(r"/api/freellmapi/providers", path)
+        if m:
+            return self._json(self.app.providers.list_all())
+        # --- /api/freellmapi/* routes end ---
+
         m = re.fullmatch(r"/api/skills/([a-z0-9_-]+)", path)
         if m:
             if not self.app.delete_skill(m.group(1)):
@@ -1759,11 +2173,13 @@ class WebHandler(BaseHTTPRequestHandler):
 
         loaded: Dict[str, tuple] = {}   # swapped in whole, so a request never sees it half-built
         fonts_dir, js_dir = os.path.join(STATIC_DIR, "fonts"), os.path.join(STATIC_DIR, "js")
+        frontend_dir = os.path.join(STATIC_DIR, "frontend")
         names = sorted(os.listdir(STATIC_DIR)) + (
             ["fonts/" + f for f in sorted(os.listdir(fonts_dir)) if f.endswith(".woff2")] if os.path.isdir(fonts_dir) else []) + (
             ["js/" + f for f in sorted(os.listdir(js_dir)) if f.endswith(".js")] if os.path.isdir(js_dir) else []) + (
             ["vendor/" + f for f in sorted(os.listdir(os.path.join(STATIC_DIR, "vendor"))) if f.endswith(".js")]
-            if os.path.isdir(os.path.join(STATIC_DIR, "vendor")) else [])
+            if os.path.isdir(os.path.join(STATIC_DIR, "vendor")) else []) + (
+            cls._collect_frontend_files(frontend_dir) if os.path.isdir(frontend_dir) else [])
         for name in names:
             content_type = _STATIC_TYPES.get(os.path.splitext(name)[1])
             path = os.path.join(STATIC_DIR, *name.split("/"))
@@ -1779,8 +2195,24 @@ class WebHandler(BaseHTTPRequestHandler):
             loaded["/" + name] = (content_type, data, packed if packed and len(packed) < len(data) else None, etag)
         cls._static = loaded
 
+    @classmethod
+    def _collect_frontend_files(cls, frontend_dir: str) -> list:
+        """Recursively collect all files from the frontend build directory."""
+        files = []
+        for root, dirs, filenames in os.walk(frontend_dir):
+            # Skip node_modules and other unwanted directories
+            dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
+            for f in filenames:
+                rel_root = os.path.relpath(root, frontend_dir)
+                if rel_root == ".":
+                    rel_path = f"frontend/{f}"
+                else:
+                    rel_path = f"frontend/{rel_root}/{f}".replace("\\", "/")
+                files.append(rel_path)
+        return files
+
     def _serve_static(self, name: str) -> None:
-        if os.environ.get("CODEMONKEY_DEV"):
+        if os.environ.get("COMET_DEV"):
             self._load_static()  # pick up edits without a restart
         entry = self._static.get("/" + name)
         if entry is None:
@@ -1903,6 +2335,18 @@ class WebHandler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return None
 
+    def _handle_freellmapi_start(self) -> Dict[str, Any]:
+        """POST /api/providers/freellmapi/start - Start freellmapi server."""
+        return self.app.freellmapi.start()
+
+    def _handle_freellmapi_stop(self) -> Dict[str, Any]:
+        """POST /api/providers/freellmapi/stop - Stop freellmapi server."""
+        return self.app.freellmapi.stop()
+
+    def _handle_freellmapi_sync(self) -> Dict[str, Any]:
+        """POST /api/providers/freellmapi/sync - Sync freellmapi catalog."""
+        return self.app.get_freellmapi_catalog()
+
 
 def _start_session_reaper(app) -> None:
     """Every few minutes, let go of sessions nobody is finished with (webui/app.py).
@@ -1968,4 +2412,7 @@ def serve(app, host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPServer
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        if getattr(app, "game_studio", None):
+            app.game_studio.stop()
     return server

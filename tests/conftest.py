@@ -7,4 +7,4 @@ an MCP server make their own hub and start it themselves.
 
 import os
 
-os.environ["CODEMONKEY_NO_MCP"] = "1"
+os.environ["COMET_NO_MCP"] = "1"

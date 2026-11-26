@@ -11,7 +11,7 @@ Each turn the agent:
 The model client speaks the OpenAI chat-completions format. Pass any object
 with a ``chat(messages, tools) -> dict`` method (e.g. a fake client in
 tests); otherwise an HTTP client is built from the config, reading the API
-key from the ``CODEMONKEY_API_KEY`` environment variable (or Settings > Models).
+key from the ``COMET_API_KEY`` environment variable (or Settings > Models).
 """
 
 from __future__ import annotations

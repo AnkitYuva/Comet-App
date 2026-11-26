@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, conversation.js: The conversation: turns, steps, replies, cards.
+/* Comet page, conversation.js: The conversation: turns, steps, replies, cards.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- conversation ---------------- */
@@ -640,7 +640,7 @@ function addError(d) {
   var retry = S.lastRetry;
   if (d.kind === "model") {
     title.innerHTML = svg("warn") + "<span>The model did not answer</span>";
-    p.appendChild(document.createTextNode("CodeMonkey could not reach "));
+    p.appendChild(document.createTextNode("Comet could not reach "));
     p.appendChild(h("b", "", d.model || d.provider || "the model"));
     p.appendChild(document.createTextNode(" (" + (d.provider || "provider") + "). The model server may not be running. Nothing in your project was changed."));
     if (retry) button("Try again", function () { card.remove(); retry(); }, true);
@@ -735,19 +735,19 @@ function replayEntry(e) {
     S.subagents[e.id || ("r" + Object.keys(S.subagents).length)] = { brief: e.brief, summary: e.summary, ok: true, done: true };
   }
 }
-/* A reply cut off when CodeMonkey closed or crashed (the server marks it when the session is opened
+/* A reply cut off when Comet closed or crashed (the server marks it when the session is opened
    again): said plainly, with Continue, which asks again and says some steps may be done already. */
 function addInterrupted(e) {
   if (S.turn) { finishWork(null); S.turn = null; }
   var card = h("div", "interrupted");
   card.appendChild(h("b", "", "This reply was cut off"));
-  card.appendChild(h("p", "", "CodeMonkey closed before it finished. The steps above were done; anything after them wasn't."));
+  card.appendChild(h("p", "", "Comet closed before it finished. The steps above were done; anything after them wasn't."));
   var asked = String(e.text || "");
   if (asked) {
     var row = card.appendChild(h("div", "btnrow"));
     row.appendChild(button("Continue", function () {
       row.remove();
-      sendText(asked + "\n\n(This was cut off when CodeMonkey closed. Some steps may already be done: check before doing them again.)");
+      sendText(asked + "\n\n(This was cut off when Comet closed. Some steps may already be done: check before doing them again.)");
     }, "primary"));
   }
   $("chat").appendChild(card);

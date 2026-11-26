@@ -109,7 +109,7 @@ class McpServer(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "nope", "arguments": {}}},
             {"jsonrpc": "2.0", "id": 5, "method": "nope"})
         self.assertEqual([r["id"] for r in replies], [1, 2, 3, 4, 5])   # the notification gets no reply
-        self.assertEqual(replies[0]["result"]["serverInfo"]["name"], "codemonkey-knowledge")
+        self.assertEqual(replies[0]["result"]["serverInfo"]["name"], "comet-knowledge")
         listed = {t["name"]: t for t in replies[1]["result"]["tools"]}
         self.assertEqual(len(listed), 14)   # the 14 knowledge tools
         writers = sorted(n for n, t in listed.items() if not t["annotations"]["readOnlyHint"])

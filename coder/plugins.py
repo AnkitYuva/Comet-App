@@ -11,7 +11,7 @@ A plugin is a folder:
       hooks.yaml           run on tool calls, like your own hooks.yaml
       mcp.json             {"servers": {...}}: become MCP servers named my-plugin-<server>
 
-Installed plugins live in plugins/ next to CodeMonkey. One is installed from a folder, a .zip, or
+Installed plugins live in plugins/ next to Comet. One is installed from a folder, a .zip, or
 a git URL, and arrives switched OFF: hooks and MCP servers run programs on this computer, so it is
 only switched on after you have seen what it brings (``summary``). Switching one off or removing
 it takes all of it away again.

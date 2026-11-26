@@ -1,8 +1,8 @@
 "use strict";
-/* CodeMonkey page, core.js: Utilities, markdown, and the page's state.
+/* Comet page, core.js: Utilities, markdown, and the page's state.
    The page's scripts share one global scope and load in order (see index.html). */
 
-/* CodeMonkey console client. Dependency-free. */
+/* Comet console client. Dependency-free. */
 
 /* ---------------- utilities ---------------- */
 
@@ -476,7 +476,7 @@ var S = {
 };
 
 var PERM_LABEL = {   // Claude Code's names and lines
-  auto: ["Auto", "CodeMonkey handles permission decisions"],
+  auto: ["Auto", "Comet handles permission decisions"],
   ask: ["Manual", "Always ask before making changes"],
   edits: ["Accept edits", "Automatically accept all file edits"],
   plan: ["Plan", "Create a plan before making changes"],

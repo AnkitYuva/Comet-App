@@ -4,9 +4,9 @@ A server that wants a sign-in answers 401 with a WWW-Authenticate header. From t
 
   1. its protected-resource metadata (RFC 9728) names the authorization server;
   2. that server's metadata (RFC 8414, or OpenID discovery) gives the endpoints;
-  3. CodeMonkey registers itself as a client (RFC 7591), unless mcp.json gives a client_id;
+  3. Comet registers itself as a client (RFC 7591), unless mcp.json gives a client_id;
   4. the user signs in in a browser (authorization code with PKCE, S256), which comes back to
-     a callback address on this machine: CodeMonkey's own server, or a short-lived one for
+     a callback address on this machine: Comet's own server, or a short-lived one for
      the terminal;
   5. the code is exchanged for tokens.
 
@@ -138,7 +138,7 @@ def _client(name: str, cfg: Dict[str, Any], endpoints: Dict[str, Any], redirect_
     if not endpoints.get("register"):
         raise AuthError("this server needs a client id: set \"oauth\": {\"client_id\": ...} for it in mcp.json")
     got = _post(endpoints["register"], {
-        "client_name": "CodeMonkey", "redirect_uris": [redirect_uri], "token_endpoint_auth_method": "none",
+        "client_name": "Comet", "redirect_uris": [redirect_uri], "token_endpoint_auth_method": "none",
         "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"],
     }, as_json=True)
     if not got.get("client_id"):

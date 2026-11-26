@@ -360,7 +360,7 @@ def test_a_web_session_answers_for_its_own_tool_calls():
             assert json.loads(box["out"].split("\n")[0]) == {"action": "accept", "content": {"name": "Bo", "size": "L"}}
 
             CALLER.value = None             # a request nobody's tool call is waiting on is refused
-            assert "no CodeMonkey session" in session.loop.registry.execute("mcp__full__ask_model", {})
+            assert "no Comet session" in session.loop.registry.execute("mcp__full__ask_model", {})
             session.close()
         finally:
             CALLER.value = None

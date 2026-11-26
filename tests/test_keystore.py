@@ -43,13 +43,13 @@ def _round_trip(backend, monkeypatch):
     fake = FakeTool()
     monkeypatch.setattr(subprocess, "run", fake)
     secret = 'sk-ant-with "quotes" and \\ backslash'
-    assert backend.get("CodeMonkey:provider:x") is None
-    backend.set("CodeMonkey:provider:x", secret)
-    assert backend.get("CodeMonkey:provider:x") == secret
+    assert backend.get("Comet:provider:x") is None
+    backend.set("Comet:provider:x", secret)
+    assert backend.get("Comet:provider:x") == secret
     assert not any(secret in " ".join(argv) for argv in fake.argvs), "the key must not be on a command line"
-    assert backend.delete("CodeMonkey:provider:x") is True
-    assert backend.get("CodeMonkey:provider:x") is None
-    assert backend.delete("CodeMonkey:provider:x") is False
+    assert backend.delete("Comet:provider:x") is True
+    assert backend.get("Comet:provider:x") is None
+    assert backend.delete("Comet:provider:x") is False
 
 
 def test_mac_keychain_keeps_keys_off_the_command_line(monkeypatch):

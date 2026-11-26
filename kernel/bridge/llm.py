@@ -1,8 +1,8 @@
 """Minimal client for an OpenAI-compatible server (LM Studio by default).
 
 MSHMOE_LLM_URL sets the address. A server that needs a key gets one from MSHMOE_LLM_KEY, or from the
-key CodeMonkey saved for one of its providers (MSHMOE_LLM_PROVIDER=<provider name>, read through
-CodeMonkey's keystore); a key is never written anywhere by this module.
+key Comet saved for one of its providers (MSHMOE_LLM_PROVIDER=<provider name>, read through
+Comet's keystore); a key is never written anywhere by this module.
 A reply asked for in a JSON shape is checked to be JSON: servers that ignore the shape request get
 the shape in the prompt instead, and the JSON is taken out of the reply.
 """
@@ -23,7 +23,7 @@ def _key():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if root not in sys.path:
         sys.path.insert(0, root)
-    import keystore   # CodeMonkey's: Windows Credential Manager
+    import keystore   # Comet's: Windows Credential Manager
     return keystore.get(provider) or ""
 
 

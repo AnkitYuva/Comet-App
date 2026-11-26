@@ -1,0 +1,24 @@
+{
+  "name": "@example/canvas-game",
+  "version": "0.1.0",
+  "description": "A project type whose new projects start from a canvas game template.",
+  "keywords": [
+    "comet-plugin"
+  ],
+  "files": [
+    ".comet-plugin",
+    "assets",
+    "locales",
+    "template"
+  ],
+  "scripts": {
+    "check": "comet-plugin check",
+    "pack": "comet-plugin pack"
+  },
+  "devDependencies": {
+    "@comet/plugin-cli": "^2.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

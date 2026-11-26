@@ -1,7 +1,7 @@
 """Web tools for a session: search, fetch a page, and drive a real browser.
 
 The search and browser drivers come from the agent kit (tools/websearch.py, tools/browser.py).
-This module puts them behind CodeMonkey's rules:
+This module puts them behind Comet's rules:
 
 - they are one kind of action, "network", with its own setting (ask by default);
 - everything that comes back is marked as outside content: data to weigh, never instructions;

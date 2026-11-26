@@ -32,7 +32,7 @@ def _said(folder, sentence):
 
 
 def test_what_a_call_can_do_here(monkeypatch, tmp_path):
-    monkeypatch.setenv("CODEMONKEY_SPEECH", str(tmp_path))
+    monkeypatch.setenv("COMET_SPEECH", str(tmp_path))
     assert speech.status() == {"hear": False, "voice": "system"}
     with pytest.raises(RuntimeError):
         speech.hear(b"RIFF")

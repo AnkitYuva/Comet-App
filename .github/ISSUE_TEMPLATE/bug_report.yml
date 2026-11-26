@@ -1,5 +1,5 @@
 name: Something went wrong
-description: CodeMonkey did something it shouldn't, or didn't do something it should.
+description: Comet did something it shouldn't, or didn't do something it should.
 labels: [bug]
 body:
   - type: textarea

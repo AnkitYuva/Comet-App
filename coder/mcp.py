@@ -552,7 +552,7 @@ class MCPClient:
             result = self._request("initialize", {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": self._capabilities(),
-                "clientInfo": {"name": "codemonkey", "version": "0.2"},
+                "clientInfo": {"name": "comet", "version": "0.2"},
             }, timeout=_READ_TIMEOUT)
         except Exception:
             self.close()
@@ -634,7 +634,7 @@ class MCPClient:
 
 
 def _shot_dir() -> str:
-    path = os.path.join(tempfile.gettempdir(), "codemonkey-mcp")
+    path = os.path.join(tempfile.gettempdir(), "comet-mcp")
     os.makedirs(path, exist_ok=True)
     return path
 
@@ -863,7 +863,7 @@ def sample_with(model_client: Any, params: Dict[str, Any]) -> Dict[str, Any]:
     if cap > 0:
         text = text[: cap * 4]   # about four characters a token
     return {"role": "assistant", "content": {"type": "text", "text": text},
-            "model": str(getattr(model_client, "model", "") or "codemonkey"),
+            "model": str(getattr(model_client, "model", "") or "comet"),
             "stopReason": "endTurn"}
 
 

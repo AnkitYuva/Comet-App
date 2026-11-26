@@ -1,4 +1,4 @@
-// Draws CodeMonkey's icon (the same mark as the web UI's favicon) into
+// Draws Comet's icon (the same mark as the web UI's favicon) into
 // build/icon.png and build/icon.ico. Run with: npx electron scripts/make-icon.js
 //
 // Electron renders the SVG, so no image tools are needed. The .ico holds

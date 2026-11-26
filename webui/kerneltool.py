@@ -1,4 +1,4 @@
-"""The MSHMOE kernel as a tool you can open from CodeMonkey.
+"""The MSHMOE kernel as a tool you can open from Comet.
 
 Runs the kernel in ``kernel/`` on its controlled input language (see kernel/LANGUAGE.md) and
 returns every answer with its epistemic state. No model is involved: the kernel is deterministic.

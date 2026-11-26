@@ -1,13 +1,13 @@
-// Builds CodeMonkey for Linux, Raspberry Pi and Mac (npm run unix), to give to someone else:
+// Builds Comet for Linux, Raspberry Pi and Mac (npm run unix), to give to someone else:
 //
-//   dist/CodeMonkey-<version>-Linux-x64.tar.gz          PCs with Linux
-//   dist/CodeMonkey-<version>-RaspberryPi-64bit.tar.gz  Pi 4/5 (and other ARM64 Linux), 64-bit OS
-//   dist/CodeMonkey-<version>-RaspberryPi-32bit.tar.gz  Pi 2/3/4 with the 32-bit OS
-//   dist/CodeMonkey-<version>-Mac-AppleSilicon.zip      only when built on a Mac (it must be signed there)
-//   dist/CodeMonkey-<version>-Mac-Intel.zip
+//   dist/Comet-<version>-Linux-x64.tar.gz          PCs with Linux
+//   dist/Comet-<version>-RaspberryPi-64bit.tar.gz  Pi 4/5 (and other ARM64 Linux), 64-bit OS
+//   dist/Comet-<version>-RaspberryPi-32bit.tar.gz  Pi 2/3/4 with the 32-bit OS
+//   dist/Comet-<version>-Mac-AppleSilicon.zip      only when built on a Mac (it must be signed there)
+//   dist/Comet-<version>-Mac-Intel.zip
 //
 // Each carries the committed code (git archive HEAD, as the Windows standalone does) in
-// resources/codemonkey; main.js copies it to the user's data folder and runs it with the
+// resources/comet; main.js copies it to the user's data folder and runs it with the
 // system's python3 (3.10 or newer). Name targets to build only some: npm run unix -- linux-x64
 
 const { execFileSync } = require("child_process");
@@ -40,7 +40,7 @@ if (dirty) console.warn("Note: uncommitted changes are not included (it ships wh
 
 // the code, once for every target
 fs.rmSync(out, { recursive: true, force: true });
-const code = path.join(out, "code");   // not "codemonkey": on Windows that is the same folder as "CodeMonkey" below
+const code = path.join(out, "code");   // not "comet": on Windows that is the same folder as "Comet" below
 fs.mkdirSync(code, { recursive: true });
 // autocrlf off: with it on, git archive writes CRLF line ends, which break shell scripts on Linux
 run("git", ["-c", "core.autocrlf=false", "archive", "--format=tar", "-o", path.join(out, "code.tar"), "HEAD"], { cwd: root });
@@ -57,26 +57,26 @@ const lf = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");   // 
 
 for (const t of wanted) {
   const { platform, arch, name } = TARGETS[t];
-  run(process.execPath, [packager, ".", "CodeMonkey", `--platform=${platform}`, `--arch=${arch}`, `--out=${out}`,
+  run(process.execPath, [packager, ".", "Comet", `--platform=${platform}`, `--arch=${arch}`, `--out=${out}`,
     "--overwrite", "--asar", "--ignore=^/dist", "--ignore=^/scripts", "--ignore=^/unix", "--ignore=^/installer.nsi",
-    ...(platform === "darwin" ? ["--app-bundle-id=dev.codemonkey.app", "--app-category-type=public.app-category.developer-tools"] : [])],
+    ...(platform === "darwin" ? ["--app-bundle-id=dev.comet.app", "--app-category-type=public.app-category.developer-tools"] : [])],
     { cwd: desktop });
-  const built = path.join(out, `CodeMonkey-${platform}-${arch}`);
-  const file = path.join(desktop, "dist", `CodeMonkey-${version}-${name}${platform === "darwin" ? ".zip" : ".tar.gz"}`);
+  const built = path.join(out, `Comet-${platform}-${arch}`);
+  const file = path.join(desktop, "dist", `Comet-${version}-${name}${platform === "darwin" ? ".zip" : ".tar.gz"}`);
 
   if (platform === "linux") {
-    fs.cpSync(code, path.join(built, "resources", "codemonkey"), { recursive: true });
+    fs.cpSync(code, path.join(built, "resources", "comet"), { recursive: true });
     for (const f of ["start.sh", "install.sh", "README.txt"]) fs.writeFileSync(path.join(built, f), lf(path.join(desktop, "unix", f)));
-    fs.copyFileSync(path.join(desktop, "build", "icon.png"), path.join(built, "codemonkey.png"));
-    const folder = path.join(out, "CodeMonkey");   // the folder name people see when they unpack it
+    fs.copyFileSync(path.join(desktop, "build", "icon.png"), path.join(built, "comet.png"));
+    const folder = path.join(out, "Comet");   // the folder name people see when they unpack it
     fs.rmSync(folder, { recursive: true, force: true });
     fs.renameSync(built, folder);
-    run(process.env.CODEMONKEY_BUILD_PYTHON || (process.platform === "win32" ? "python" : "python3"),
+    run(process.env.COMET_BUILD_PYTHON || (process.platform === "win32" ? "python" : "python3"),
       [path.join(__dirname, "tarball.py"), folder, file]);
     fs.renameSync(folder, built);
   } else {
-    const bundle = path.join(built, "CodeMonkey.app");
-    fs.cpSync(code, path.join(bundle, "Contents", "Resources", "codemonkey"), { recursive: true });
+    const bundle = path.join(built, "Comet.app");
+    fs.cpSync(code, path.join(bundle, "Contents", "Resources", "comet"), { recursive: true });
     run("codesign", ["--force", "--deep", "--sign", "-", bundle]);   // ad hoc: Apple Silicon runs nothing unsigned
     run("ditto", ["-c", "-k", "--keepParent", bundle, file]);
   }

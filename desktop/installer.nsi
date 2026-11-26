@@ -1,9 +1,9 @@
-; CodeMonkey installer: the window app for this user, no administrator needed.
+; Comet installer: the window app for this user, no administrator needed.
 ;
-; Installs the packaged Electron shell (dist\CodeMonkey-win32-x64) to
-; %LOCALAPPDATA%\Programs\CodeMonkey, with Start menu and desktop shortcuts and
+; Installs the packaged Electron shell (dist\Comet-win32-x64) to
+; %LOCALAPPDATA%\Programs\Comet, with Start menu and desktop shortcuts and
 ; an entry in Settings > Apps for uninstalling. The Python code is not copied:
-; root.txt beside the exe names the CodeMonkey folder it was built from, so
+; root.txt beside the exe names the Comet folder it was built from, so
 ; changes made there show up the next time the app starts.
 ;
 ; Build: npm run installer   (packages first; needs NSIS's makensis on PATH)
@@ -11,10 +11,10 @@
 ;
 ; Updating: the app runs this silently with /S /RELAUNCH /D=<its folder>: it waits for the app to
 ; close, replaces it, and opens it again.
-; makensis /DROOT=<CodeMonkey folder> /DVERSION=<x.y.z> installer.nsi
+; makensis /DROOT=<Comet folder> /DVERSION=<x.y.z> installer.nsi
 ;
 ; Standalone (npm run standalone, scripts/make-standalone.js): /DSTANDALONE instead of /DROOT builds
-; dist\CodeMonkey-<version>-Windows.exe, which carries the code (app\) and its own Python (python\)
+; dist\Comet-<version>-Windows.exe, which carries the code (app\) and its own Python (python\)
 ; from dist\standalone, to give to someone without this folder. Its sessions and settings live in
 ; $INSTDIR\app\agent-workspace and stay through reinstalls.
 
@@ -22,21 +22,21 @@
   !define ROOT "$INSTDIR\app"
 !endif
 !ifndef ROOT
-  !error "pass /DROOT=<the CodeMonkey folder>"
+  !error "pass /DROOT=<the Comet folder>"
 !endif
 !ifndef VERSION
   !define VERSION "0.1.0"
 !endif
-!define APP "CodeMonkey"
-!define SRC "dist\CodeMonkey-win32-x64"
+!define APP "Comet"
+!define SRC "dist\Comet-win32-x64"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 
 Unicode true
 Name "${APP}"
 !ifdef STANDALONE
-  OutFile "dist\CodeMonkey-${VERSION}-Windows.exe"
+  OutFile "dist\Comet-${VERSION}-Windows.exe"
 !else
-  OutFile "dist\CodeMonkey-Setup-${VERSION}.exe"
+  OutFile "dist\Comet-Setup-${VERSION}.exe"
 !endif
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 InstallDirRegKey HKCU "Software\${APP}" "InstallDir"
@@ -102,8 +102,8 @@ Function .onInstSuccess
 FunctionEnd
 
 Section "Uninstall"
-  ; only the window app: the CodeMonkey folder, its sessions and saved keys are left alone
-  ; (standalone: app\ is the CodeMonkey folder, so its sessions go with it)
+  ; only the window app: the Comet folder, its sessions and saved keys are left alone
+  ; (standalone: app\ is the Comet folder, so its sessions go with it)
   Delete "$SMPROGRAMS\${APP}.lnk"
   Delete "$DESKTOP\${APP}.lnk"
   RMDir /r "$INSTDIR"

@@ -1,5 +1,5 @@
 "use strict";
-/* CodeMonkey page, menus.js: Menus, shared controls, the folder chooser, Ctrl K.
+/* Comet page, menus.js: Menus, shared controls, the folder chooser, Ctrl K.
    The page's scripts share one global scope and load in order (see index.html). */
 
 /* ---------------- menus: folder, model, permissions, context ---------------- */
@@ -57,7 +57,7 @@ function setSessionTitle(title) {
 
 /* The model button: the chosen model, or "No models" until one is chosen (a new install). */
 function modelLabel(eff) {
-  // a model server that starts with CodeMonkey and is still loading its model (webui/autostart.py)
+  // a model server that starts with Comet and is still loading its model (webui/autostart.py)
   var p = S.config && S.config.providers && S.config.providers[eff.provider];
   if (p && p.starting === "starting") {
     clearTimeout(S.startingTimer);   // asked again until it answers
@@ -578,7 +578,7 @@ function codeTitle(text) {
 /* ---------------- folder chooser ---------------- */
 
 /* Choosing the folder to work in. In the desktop app this is the system's own folder picker (what
-   everyone knows); "Browse here instead" and a browser or phone get CodeMonkey's chooser: places on
+   everyone knows); "Browse here instead" and a browser or phone get Comet's chooser: places on
    the left (recent folders, Desktop, Documents, Downloads, drives), the path as steps you can click,
    folders that look like projects marked, a filter, New folder, and a button that names the folder. */
 var browse = { path: "", dirs: [] };

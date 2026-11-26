@@ -23,7 +23,7 @@ from typing import List, Optional, Tuple
 MAX_BYTES = 15 * 1024 * 1024
 FOLDER = "pictures"
 TIMEOUT = 30
-_UA = "Mozilla/5.0 (CodeMonkey; +https://github.com/mrtitanic777/CodeMonkey)"
+_UA = "Mozilla/5.0 (Comet; +https://github.com/AnkitYuva/Comett)"
 
 #: what a file starts with -> (kind, extension). Pictures a browser shows and that cannot run code
 #: (SVG can, so it is not one of them).

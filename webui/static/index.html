@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="CodeMonkey">
+<meta name="apple-mobile-web-app-title" content="Comet">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>CodeMonkey</title>
+<title>Comet</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315130f'/%3E%3Cpath d='M11 11l-5 5 5 5M21 11l5 5-5 5' fill='none' stroke='%23d26a43' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
 /* Apply the saved theme before anything is drawn, so the page never flashes the default. */
@@ -30,11 +30,12 @@ try {
 <div class="app">
   <!-- left: sessions, grouped by folder -->
   <aside class="rail" id="sessions-drawer" aria-label="Sessions">
-    <div class="rhd"><span class="brand">Code<i>Monkey</i></span><button class="iconbtn" id="search-btn" title="Search everything (Ctrl K)" aria-label="Search everything"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>
+    <div class="rhd"><span class="brand">Comet</span><button class="iconbtn" id="search-btn" title="Search everything (Ctrl K)" aria-label="Search everything"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>
     <div class="rbody">
       <button class="it add" id="new-session" title="New session (Alt N)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New session</span></button>
       <button class="it add" id="scheduled-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Scheduled</span></button>
       <button class="it add" id="customize-btn" title="Skills, commands, agents, plugins and MCP servers"><svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3.5 12.5h17"/></svg><span>Customize</span></button>
+      <button class="it add" id="game-studio-btn" title="Create and build games inside Comet"><svg viewBox="0 0 24 24"><path d="M8 8h8a4 4 0 014 4v4a2 2 0 01-3.5 1.3L14 15H10l-2.5 2.3A2 2 0 014 16v-4a4 4 0 014-4z"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg><span>Game Studio</span></button>
       <div id="session-list" role="list"></div>
     </div>
     <div class="rfoot">
@@ -87,7 +88,7 @@ try {
       <div class="composer" id="composer">
         <div class="menu pop" id="palette" role="listbox"></div>
         <div class="chipsrow hidden" id="attach-preview"></div>
-        <textarea rows="1" id="input" placeholder="Ask CodeMonkey to build or fix something   ·   / for commands" aria-label="Message"></textarea>
+        <textarea rows="1" id="input" placeholder="Ask Comet to build or fix something   ·   / for commands" aria-label="Message"></textarea>
         <button class="send stop hidden" id="cancel-btn" title="Stop (Esc)" aria-label="Stop"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
         <button class="send" id="send-btn" title="Send (Enter)" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M19 6v5a3 3 0 01-3 3H6M10 10l-4 4 4 4"/></svg></button>
         <div class="bar">
@@ -167,7 +168,7 @@ try {
     </div>
     <iframe id="br-frame" title="Preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"></iframe>
     <div class="brshot hidden" id="br-agent"><img id="br-shot" alt="What the agent's browser shows"><div class="panefoot" id="br-agent-note">A picture of the agent's browser after each step it takes.</div></div>
-    <div class="panehint brempty hidden" id="br-empty">Start your app (in the Terminal, or ask the agent), then type its address above. CodeMonkey picks up addresses like <code>localhost:5173</code> from what your commands print.</div>
+    <div class="panehint brempty hidden" id="br-empty">Start your app (in the Terminal, or ask the agent), then type its address above. Comet picks up addresses like <code>localhost:5173</code> from what your commands print.</div>
   </aside>
 
   <!-- right: a terminal in the session's folder (this computer only) -->
@@ -201,6 +202,17 @@ try {
     </div>
   </aside>
 </div>
+
+<section class="game-studio-view hidden" id="game-studio-view" aria-label="Game Studio">
+  <header class="gsv-head">
+    <span class="brand">Comet <span class="gsv-label">Game Studio</span></span>
+    <span class="gsv-actions"><span id="game-studio-status" role="status">Starting Game Studio…</span><button class="btn" id="game-studio-close">Back to Comet</button></span>
+  </header>
+  <div class="gsv-content">
+    <div class="gsv-loading" id="game-studio-loading" role="status">Starting Game Studio…</div>
+    <iframe class="hidden" id="game-studio-frame" title="Game Studio"></iframe>
+  </div>
+</section>
 
 <!-- right-click menu for a session row -->
 <div class="menu float" id="row-menu" role="menu"></div>
@@ -339,7 +351,7 @@ try {
   <div class="ask wide">
     <div class="askhd"><span id="git-title">Commit</span></div>
     <p class="sub" id="git-hint"></p>
-    <label class="gitf hidden" id="git-branch-row"><span>New branch</span><input class="field" id="git-branch" spellcheck="false" placeholder="codemonkey/what-it-does"></label>
+    <label class="gitf hidden" id="git-branch-row"><span>New branch</span><input class="field" id="git-branch" spellcheck="false" placeholder="comet/what-it-does"></label>
     <label class="gitf"><span>Summary</span><input class="field" id="git-subject"></label>
     <label class="gitf"><span id="git-body-label">Details (optional)</span><textarea class="field" id="git-body" rows="7"></textarea></label>
     <label class="gitcheck hidden" id="git-draft-row"><input type="checkbox" id="git-draft"> Open as a draft</label>
@@ -521,6 +533,7 @@ try {
 <script src="/js/welcome.js"></script>
 <script src="/js/keep.js"></script>
 <script src="/js/call.js"></script>
+<script src="/js/gamestudio.js"></script>
 <script src="/js/boot.js"></script>
 </body>
 </html>

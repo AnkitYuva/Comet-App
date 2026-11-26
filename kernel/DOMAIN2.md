@@ -73,7 +73,7 @@ item
 - **Hand-worked traps** (from the Nour handbook, not thren): the inclusive 2000 vx boundary,
   fractional Kvx, keen running against its names, silent-but-cracking, dullrock hush, veskite's
   borrowed guess, and the loam sheath.
-- CodeMonkey's kernel window has a domain picker; both run there with proofs checked.
+- Comet's kernel window has a domain picker; both run there with proofs checked.
 
 ## Analogy across domains (2026-10-24)
 
@@ -94,4 +94,4 @@ able to borrow from the others.
 - **What does not carry:** a law that needs an ambiguous or unpaired symbol (the reason is kept);
   band laws and operations, and any law that compares with a number, since units differ between
   domains. A domain that has its own law is never overridden.
-- CodeMonkey's kernel window runs each domain with the other standing by.
+- Comet's kernel window runs each domain with the other standing by.

@@ -31,7 +31,7 @@ FOLDER = "videos"
 DEFAULT_FRAMES = 24
 MOST_FRAMES = 64
 WIDTH = 512
-_UA = "Mozilla/5.0 (CodeMonkey; +https://github.com/mrtitanic777/CodeMonkey)"
+_UA = "Mozilla/5.0 (Comet; +https://github.com/AnkitYuva/Comett)"
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 VIDEO_TYPES = (".mp4", ".webm", ".mov", ".mkv", ".avi", ".m4v", ".ogv", ".gif")
 

@@ -1,7 +1,7 @@
 """API keys entered in the app, kept in the system's own key store.
 
 Keys never go into config files, the workspace or the repository. On Windows they are stored as
-generic credentials ("CodeMonkey:provider:<name>"), encrypted by Windows under the signed-in user;
+generic credentials ("Comet:provider:<name>"), encrypted by Windows under the signed-in user;
 they can be seen and removed in Control Panel > Credential Manager > Windows Credentials. On a Mac
 they go to the login Keychain (the `security` tool), and on Linux to the desktop's keyring through
 `secret-tool` (libsecret: GNOME Keyring or KWallet). Without any of these there is no store: keys
@@ -19,7 +19,7 @@ import sys
 import threading
 from typing import Dict, Optional
 
-TARGET_PREFIX = "CodeMonkey:provider:"
+TARGET_PREFIX = "Comet:provider:"
 
 
 class KeyStoreUnavailable(RuntimeError):
@@ -29,7 +29,7 @@ class KeyStoreUnavailable(RuntimeError):
 class _MemoryBackend:
     """Keys held only while the process runs (tests, and systems without a store)."""
 
-    NAME = "memory (until CodeMonkey closes)"
+    NAME = "memory (until Comet closes)"
 
     def __init__(self) -> None:
         self._keys: Dict[str, str] = {}
@@ -114,11 +114,11 @@ class _CredManBackend:
         cred = self._CRED()
         cred.Type = self.CRED_TYPE_GENERIC
         cred.TargetName = target
-        cred.Comment = "API key saved by CodeMonkey"
+        cred.Comment = "API key saved by Comet"
         cred.CredentialBlobSize = len(data)
         cred.CredentialBlob = ct.cast(buf, ct.POINTER(ct.c_ubyte))
         cred.Persist = self.CRED_PERSIST_LOCAL_MACHINE
-        cred.UserName = "CodeMonkey"
+        cred.UserName = "Comet"
         if not self._write(ct.byref(cred), 0):
             raise OSError(ct.get_last_error(), "Credential Manager could not save the key")
 
@@ -143,7 +143,7 @@ class _KeychainBackend:
         return subprocess.run([self._exe, *args], input=stdin, capture_output=True, text=True, timeout=30)
 
     def get(self, target: str) -> Optional[str]:
-        proc = self._run("find-generic-password", "-a", "CodeMonkey", "-s", target, "-w")
+        proc = self._run("find-generic-password", "-a", "Comet", "-s", target, "-w")
         if proc.returncode == self.NOT_FOUND:
             return None
         if proc.returncode:
@@ -152,14 +152,14 @@ class _KeychainBackend:
 
     def set(self, target: str, secret: str) -> None:
         quote = lambda v: '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'  # noqa: E731
-        line = "add-generic-password -U -a CodeMonkey -l %s -s %s -w %s\n" % (
-            quote("CodeMonkey"), quote(target), quote(secret))
+        line = "add-generic-password -U -a Comet -l %s -s %s -w %s\n" % (
+            quote("Comet"), quote(target), quote(secret))
         proc = self._run("-i", stdin=line)   # interactive mode reads the command, key included, from stdin
         if proc.returncode or "error" in proc.stderr.lower():
             raise OSError(proc.returncode or 1, proc.stderr.strip() or "the Keychain could not save the key")
 
     def delete(self, target: str) -> bool:
-        proc = self._run("delete-generic-password", "-a", "CodeMonkey", "-s", target)
+        proc = self._run("delete-generic-password", "-a", "Comet", "-s", target)
         if proc.returncode == self.NOT_FOUND:
             return False
         if proc.returncode:
@@ -179,7 +179,7 @@ class _SecretToolBackend:
         return subprocess.run([self._exe, *args], input=stdin, capture_output=True, text=True, timeout=30)
 
     def get(self, target: str) -> Optional[str]:
-        proc = self._run("lookup", "application", "CodeMonkey", "target", target)
+        proc = self._run("lookup", "application", "Comet", "target", target)
         if proc.returncode:   # 1 with no output: not found; anything on stderr: no keyring running
             if proc.stderr.strip():
                 raise OSError(proc.returncode, proc.stderr.strip())
@@ -187,21 +187,21 @@ class _SecretToolBackend:
         return proc.stdout or None
 
     def set(self, target: str, secret: str) -> None:
-        proc = self._run("store", "--label=CodeMonkey: " + target, "application", "CodeMonkey", "target", target,
+        proc = self._run("store", "--label=Comet: " + target, "application", "Comet", "target", target,
                          stdin=secret)
         if proc.returncode:
             raise OSError(proc.returncode, proc.stderr.strip() or "the keyring could not save the key")
 
     def delete(self, target: str) -> bool:
         had = self.get(target) is not None
-        proc = self._run("clear", "application", "CodeMonkey", "target", target)
+        proc = self._run("clear", "application", "Comet", "target", target)
         if proc.returncode and proc.stderr.strip():
             raise OSError(proc.returncode, proc.stderr.strip())
         return had
 
 
 def _default_backend():
-    if os.environ.get("CODEMONKEY_KEYSTORE") == "memory":
+    if os.environ.get("COMET_KEYSTORE") == "memory":
         return _MemoryBackend()
     if sys.platform == "win32":
         try:

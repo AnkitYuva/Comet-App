@@ -6,7 +6,7 @@ attention. A report is delivered into the job's own session, where you can reply
 
 What this is honest about (the rules come from how larger agent runtimes describe scheduling):
 
-- It polls. A run starts around its time, not at the exact second, and only while CodeMonkey
+- It polls. A run starts around its time, not at the exact second, and only while Comet
   is running. Nothing watches in between.
 - The schedule is not proof that anything ran: the run history is.
 - A worker runs unattended, so it can only look: read and search files, plus commands you have
@@ -405,7 +405,7 @@ class Jobs:
             except ValueError as exc:
                 return f"ERROR: {exc}"
             return (f"Scheduled as job {job['id']}: {job['schedule_text']}, next run around "
-                    f"{job['next_run_at']}. It runs unattended and read-only, only while CodeMonkey "
+                    f"{job['next_run_at']}. It runs unattended and read-only, only while Comet "
                     "is running. Tell the user it checks at intervals, not the moment something happens.")
 
         def listing() -> str:

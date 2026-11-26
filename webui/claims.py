@@ -45,7 +45,7 @@ def _words(text: str) -> set:
 
 
 _NAME_BAD = re.compile(r"[^\w .'\-]", re.UNICODE)
-_NOT_PEOPLE = frozenset("user me myself i you the agent assistant codemonkey nobody everyone someone".split())
+_NOT_PEOPLE = frozenset("user me myself i you the agent assistant comet nobody everyone someone".split())
 
 
 def person_name(raw: str) -> str:

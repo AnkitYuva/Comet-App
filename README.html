@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comet — AI Game Studio</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-secondary: #11111a;
+      --fg: #f0f0f5;
+      --fg-muted: #888899;
+      --accent: #00d4aa;
+      --accent-glow: rgba(0, 212, 170, 0.4);
+      --card: #16161f;
+      --card-hover: #1c1c28;
+      --border: #2a2a3a;
+      --gradient: linear-gradient(135deg, #00d4aa 0%, #0099ff 50%, #aa00ff 100%);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8f8fc;
+        --bg-secondary: #ffffff;
+        --fg: #1a1a2e;
+        --fg-muted: #666677;
+        --card: #ffffff;
+        --card-hover: #f0f0f8;
+        --border: #e0e0ec;
+      }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    .bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--gradient);
+      opacity: 0.6;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+      25% { transform: translate(100px, -50px) scale(1.2); opacity: 0.6; }
+      50% { transform: translate(-50px, 100px) scale(0.8); opacity: 0.4; }
+      75% { transform: translate(80px, 80px) scale(1.1); opacity: 0.5; }
+    }
+
+    /* Gradient orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      z-index: -1;
+      animation: orb-pulse 8s infinite ease-in-out;
+    }
+
+    .orb-1 { width: 400px; height: 400px; top: -100px; right: -100px; background: #00d4aa; }
+    .orb-2 { width: 300px; height: 300px; bottom: 20%; left: -50px; background: #0099ff; animation-delay: -2s; }
+    .orb-3 { width: 200px; height: 200px; top: 40%; right: 10%; background: #aa00ff; animation-delay: -4s; }
+
+    @keyframes orb-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.1; }
+      50% { transform: scale(1.3); opacity: 0.2; }
+    }
+
+    /* Header/Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .hero-content { max-width: 900px; z-index: 1; }
+
+    .logo {
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.03em;
+      animation: logo-glow 3s infinite ease-in-out;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes logo-glow {
+      0%, 100% { filter: drop-shadow(0 0 20px var(--accent-glow)); }
+      50% { filter: drop-shadow(0 0 40px var(--accent-glow)) drop-shadow(0 0 60px rgba(170,0,255,0.3)); }
+    }
+
+    .tagline {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--fg-muted);
+      margin-bottom: 2rem;
+      font-weight: 400;
+      animation: fade-up 1s ease-out 0.2s both;
+    }
+
+    .badges { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; animation: fade-up 1s ease-out 0.4s both; }
+
+    .badge {
+      padding: 0.5rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid var(--border);
+    }
+
+    .badge:hover { transform: translateY(-2px); box-shadow: 0 8px 20px var(--accent-glow); }
+
+    .badge-version { background: linear-gradient(135deg, var(--card), var(--card-hover)); color: var(--fg); }
+    .badge-license { background: linear-gradient(135deg, #2d4a3e, #1a3a2e); color: #00d4aa; border-color: #00d4aa44; }
+    .badge-platform { background: linear-gradient(135deg, #3a2d4a, #2e1a3a); color: #aa00ff; border-color: #aa00ff44; }
+
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fade-up 1s ease-out 0.6s both; }
+
+    .btn {
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px var(--accent-glow); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--card-hover); border-color: var(--accent); transform: translateY(-3px); }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sections */
+    section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+
+    .section-header { text-align: center; margin-bottom: 4rem; }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle { color: var(--fg-muted); font-size: 1.2rem; max-width: 600px; margin: 0 auto; }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gradient);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .feature-card:hover::before { transform: scaleX(1); }
+
+    .feature-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .feature-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .feature-desc { color: var(--fg-muted); line-height: 1.7; }
+
+    /* Showcase / Screenshots */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+    }
+
+    .showcase-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .showcase-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0,0,0,0.3); border-color: var(--accent); }
+
+    .showcase-image {
+      aspect-ratio: 16/10;
+      background: linear-gradient(135deg, var(--bg-secondary), var(--card));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .showcase-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gradient);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .showcase-card:hover .showcase-image::after { opacity: 0.1; }
+
+    .showcase-placeholder {
+      color: var(--fg-muted);
+      font-size: 1rem;
+      text-align: center;
+      padding: 2rem;
+      z-index: 1;
+    }
+
+    .showcase-content { padding: 1.5rem; }
+    .showcase-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .showcase-desc { color: var(--fg-muted); font-size: 0.95rem; }
+
+    /* Video/GIF Demo Section */
+    .demo-section {
+      background: linear-gradient(135deg, var(--card), var(--bg-secondary));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 4rem 2rem;
+      text-align: center;
+      margin: 4rem auto;
+      max-width: 1000px;
+    }
+
+    .demo-video {
+      aspect-ratio: 16/9;
+      max-width: 900px;
+      margin: 2rem auto;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .play-button {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    .play-button:hover { transform: scale(1.1); }
+
+    .play-button svg { width: 32px; height: 32px; margin-left: 4px; }
+
+    /* Code Demo */
+    .code-demo {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 2rem 0;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .code-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.9rem; color: var(--fg-muted);
+    }
+
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green { background: #28ca42; }
+
+    .code-content { padding: 1.5rem; font-family: 'Monaco', 'Menlo', monospace; font-size: 0.9rem; line-height: 1.7; overflow-x: auto; }
+    .code-keyword { color: #c792ea; }
+    .code-string { color: #c3e88d; }
+    .code-comment { color: #546e7a; }
+    .code-function { color: #82aaff; }
+    .code-variable { color: #f78c6c; }
+
+    /* Tech Stack */
+    .tech-stack { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2rem; }
+    .tech-item {
+      padding: 0.75rem 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .tech-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    /* Quick Start */
+    .quick-start {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .step { display: flex; gap: 1.5rem; margin-bottom: 2rem; align-items: flex-start; }
+    .step:last-child { margin-bottom: 0; }
+
+    .step-number {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.2rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .step-content h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .step-content p { color: var(--fg-muted); margin-bottom: 1rem; }
+    .step-code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+    }
+    .step-code .comment { color: var(--fg-muted); }
+    .step-code .command { color: var(--accent); }
+
+    /* Footer */
+    footer {
+      padding: 4rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: var(--bg-secondary);
+    }
+
+    .footer-links { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+    .footer-links a { color: var(--fg-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+
+    .copyright { color: var(--fg-muted); font-size: 0.9rem; }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: 1.5rem; right: 1.5rem;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+      transition: all 0.3s;
+    }
+    .theme-toggle:hover { border-color: var(--accent); transform: rotate(15deg); }
+    .theme-toggle svg { width: 24px; height: 24px; stroke: var(--fg); }
+
+    /* Scroll Animations */
+    .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      section { padding: 4rem 1.5rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .step { flex-direction: column; gap: 1rem; }
+      .theme-toggle { top: 1rem; right: 1rem; width: 40px; height: 40px; }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <!-- Animated Background -->
+  <canvas class="bg-canvas" id="bgCanvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-content">
+      <h1 class="logo">Comet</h1>
+      <p class="tagline">The open-source local-first AI Game Studio — Build, code, and publish games with AI</p>
+
+      <div class="badges">
+        <a href="https://github.com/AnkitYuva/Comett/releases" class="badge badge-version" target="_blank">v0.0.0-beta.5.10</a>
+        <a href="LICENSE" class="badge badge-license">Apache 2.0</a>
+        <a href="#" class="badge badge-platform">Windows • macOS • Linux</a>
+      </div>
+
+      <div class="cta-buttons">
+        <a href="https://github.com/AnkitYuva/Comett/releases/latest" class="btn btn-primary" target="_blank">Download for Windows</a>
+        <a href="https://github.com/AnkitYuva/Comett/wiki" class="btn btn-secondary" target="_blank">View Documentation</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Features Section -->
+  <section id="features">
+    <div class="section-header animate-on-scroll">
+      <h2 class="section-title">Why Comet?</h2>
+      <p class="section-subtitle">Everything you need to go from idea to playable game — all in one canvas</p>
+    </div>
+
+    <div class="features-grid">
+      <article class="feature-card animate-on-scroll" style="transition-delay: 0.1s;">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><line x1="22" y1="8.5" x2="12" y2="15.5"></line><line x1="2" y1="8.5" x2="12" y2="15.5"></line></svg>
+        </div>
+        <h3 class="feature-title">AI Coding Agent</h3>
+        <p class="feature-desc">Powered by Pi coding agent — describe your game in plain words, and Comet designs, codes, tests, and fixes it automatically.</p>
+      </article>
+
+      <article class="feature-card animate-on-scroll" style="transition-delay: 0.2s;">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+        </div>
+        <h3 class="feature-title">Visual Game Editor</h3>
+        <p class="feature-desc">Design docs, images, video, 3D models, animation, voices, sound effects, and music — all organized on one canvas next to your code.</p>
+      </article>
+
+      <article class="feature-card animate-on-scroll" style="transition-delay: 0.3s;">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <h3 class="feature-title">Plugin System</h3>
+        <p class="feature-desc">Extend with plugins for Godot, Unity, Unreal, Blender, Aseprite, Tiled, WeChat Mini Games, and more. Or build your own.</p>
+      </article>
+
+      <article class="feature-card animate-on-scroll" style="transition-delay: 0.4s;">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <h3 class="feature-title">Multiplayer Ready</h3>
+        <p class="feature-desc">Built-in rooms, sign-in, saves, and leaderboards. From board games to realtime arenas — no server needed.</p>
+      </article>
+
+      <article class="feature-card animate-on-scroll" style="transition-delay: 0.5s;">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </div>
+        <h3 class="feature-title">Local-First & Private</h3>
+        <p class="feature-desc">Your projects and API keys never leave your machine. No cloud dependency — runs entirely offline if you want.</p>
+      </article>
+
+      <article class="feature-card animate-on-scroll" style="transition-delay: 0.6s;">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 14 15 20 5"></polyline><line x1="18" y1="20" x2="22" y2="20"></line><line x1="18" y1="16" x2="22" y2="16"></line></svg>
+        </div>
+        <h3 class="feature-title">Bring Your Own Model</h3>
+        <p class="feature-desc">40+ providers supported (OpenAI, Anthropic, Ollama, LM Studio, OpenRouter, etc.) or use external agents like Claude Code, Codex via MCP.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Live Demo Section -->
+  <section id="demo">
+    <div class="section-header animate-on-scroll">
+      <h2 class="section-title">Comet in Action</h2>
+      <p class="section-subtitle">Watch the AI agent build a complete game from scratch</p>
+    </div>
+
+    <div class="demo-section animate-on-scroll">
+      <div class="demo-video" id="demoVideo">
+        <button class="play-button" aria-label="Play demo video">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="showcase-placeholder" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+          <span style="color:var(--fg-muted);">Demo Video — Add your screen recording here</span>
+          <small style="color:var(--fg-muted);">Record Comet building a game and replace this placeholder</small>
+        </div>
+      </div>
+      <p style="color:var(--fg-muted); max-width:600px; margin:0 auto;">🎬 <strong>Tip:</strong> Record your screen showing Comet creating a game, then replace the placeholder above with a <code><video></code> tag or animated GIF</p>
+    </div>
+
+    <!-- Code Demo -->
+    <div class="section-header animate-on-scroll" style="margin-top: 3rem;">
+      <h2 class="section-title">Code Preview</h2>
+      <p class="section-subtitle">What the generated game code looks like</p>
+    </div>
+
+    <div class="code-demo animate-on-scroll">
+      <div class="code-header">
+        <div class="code-dots">
+          <span class="dot-red"></span>
+          <span class="dot-yellow"></span>
+          <span class="dot-green"></span>
+        </div>
+        <span>game.ts</span>
+      </div>
+      <pre class="code-content"><span class="code-keyword">import</span> { Scene, Physics, Sprite } <span class="code-keyword">from</span> <span class="code-string">'phaser'</span>;
+
+<span class="code-comment">// Generated by Comet AI Agent</span>
+<span class="code-keyword">export</span> <span class="code-keyword">class</span> <span class="code-function">GameScene</span> <span class="code-keyword">extends</span> Scene {
+  <span class="code-keyword">constructor</span>() { <span class="code-keyword">super</span>({ <span class="code-variable">key</span>: <span class="code-string">'GameScene'</span> }); }
+
+  <span class="code-function">preload</span>() {
+    <span class="code-keyword">this</span>.load.image(<span class="code-string">'player'</span>, <span class="code-string">'assets/player.png'</span>);
+    <span class="code-keyword">this</span>.load.image(<span class="code-string">'enemy'</span>, <span class="code-string">'assets/enemy.png'</span>);
+  }
+
+  <span class="code-function">create</span>() {
+    <span class="code-keyword">this</span>.player = <span class="code-keyword">this</span>.physics.add.sprite(<span class="code-number">400</span>, <span class="code-number">300</span>, <span class="code-string">'player'</span>);
+    <span class="code-keyword">this</span>.enemies = <span class="code-keyword">this</span>.physics.add.group();
+
+    <span class="code-comment">// Spawn enemies every 2 seconds</span>
+    <span class="code-keyword">this</span>.time.addEvent({
+      <span class="code-variable">delay</span>: <span class="code-number">2000</span>,
+      <span class="code-variable">callback</span>: <span class="code-keyword">this</span>.<span class="code-function">spawnEnemy</span>,
+      <span class="code-variable">callbackScope</span>: <span class="code-keyword">this</span>,
+      <span class="code-variable">loop</span>: <span class="code-keyword">true</span>
+    });
+  }
+
+  <span class="code-function">spawnEnemy</span>() {
+    <span class="code-keyword">const</span> x = Phaser.Math.Between(<span class="code-number">50</span>, <span class="code-number">750</span>);
+    <span class="code-keyword">const</span> enemy = <span class="code-keyword">this</span>.enemies.create(x, <span class="code-number">-50</span>, <span class="code-string">'enemy'</span>);
+    enemy.setVelocityY(<span class="code-number">200</span>);
+  }
+
+  <span class="code-function">update</span>() {
+    <span class="code-comment">// Player movement</span>
+    <span class="code-keyword">if</span> (<span class="code-keyword">this</span>.input.keyboard.checkDown(<span class="code-keyword">this</span>.input.keyboard.addKey(<span class="code-string">'LEFT'</span>))) {
+      <span class="code-keyword">this</span>.player.setVelocityX(<span class="code-number">-300</span>);
+    }
+    <span class="code-comment">// ... collision detection, scoring, etc.</span>
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- Screenshots Gallery -->
+  <section id="screenshots">
+    <div class="section-header animate-on-scroll">
+      <h2 class="section-title">Screenshots</h2>
+      <p class="section-subtitle">Comet Coding Agent & Game Studio — Side by side</p>
+    </div>
+
+    <div class="showcase-grid">
+      <article class="showcase-card animate-on-scroll" style="transition-delay: 0.1s;">
+        <div class="showcase-image">
+          <div class="showcase-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:1rem;"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+            <strong>Comet Coding Agent</strong><br>
+            <small>Chat interface with AI</small>
+          </div>
+        </div>
+        <div class="showcase-content">
+          <h3 class="showcase-title">Coding Agent Chat</h3>
+          <p class="showcase-desc">Describe your game in natural language. Comet writes, runs, and fixes the code automatically.</p>
+        </div>
+      </article>
+
+      <article class="showcase-card animate-on-scroll" style="transition-delay: 0.2s;">
+        <div class="showcase-image">
+          <div class="showcase-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:1rem;"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><line x1="22" y1="8.5" x2="12" y2="15.5"></line><line x1="2" y1="8.5" x2="12" y2="15.5"></line></svg>
+            <strong>Game Studio Canvas</strong><br>
+            <small>Visual asset management</small>
+          </div>
+        </div>
+        <div class="showcase-content">
+          <h3 class="showcase-title">Game Studio Canvas</h3>
+          <p class="showcase-desc">All assets — images, video, 3D, audio — organized on one infinite canvas next to your code.</p>
+        </div>
+      </article>
+
+      <article class="showcase-card animate-on-scroll" style="transition-delay: 0.3s;">
+        <div class="showcase-image">
+          <div class="showcase-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:1rem;"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+            <strong>Live Game Preview</strong><br>
+            <small>Instant playtesting</small>
+          </div>
+        </div>
+        <div class="showcase-content">
+          <h3 class="showcase-title">Live Preview</h3>
+          <p class="showcase-desc">Instant hot-reload preview. Comet plays your game to verify it works, then suggests fixes.</p>
+        </div>
+      </article>
+
+      <article class="showcase-card animate-on-scroll" style="transition-delay: 0.4s;">
+        <div class="showcase-image">
+          <div class="showcase-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:1rem;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <strong>Plugin Marketplace</strong><br>
+            <small>Extend with plugins</small>
+          </div>
+        </div>
+        <div class="showcase-content">
+          <h3 class="showcase-title">Plugin Marketplace</h3>
+          <p class="showcase-desc">Godot, Unity, Unreal, Blender, Aseprite, Tiled, WeChat Mini Games, and community plugins.</p>
+        </div>
+      </article>
+
+      <article class="showcase-card animate-on-scroll" style="transition-delay: 0.5s;">
+        <div class="showcase-image">
+          <div class="showcase-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:1rem;"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            <strong>Multiplayer Lobby</strong><br>
+            <small>Rooms & leaderboards</small>
+          </div>
+        </div>
+        <div class="showcase-content">
+          <h3 class="showcase-title">Multiplayer Ready</h3>
+          <p class="showcase-desc">Built-in rooms, sign-in, saves, leaderboards. No server setup required.</p>
+        </div>
+      </article>
+
+      <article class="showcase-card animate-on-scroll" style="transition-delay: 0.6s;">
+        <div class="showcase-image">
+          <div class="showcase-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:1rem;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            <strong>Published Game</strong><br>
+            <small>Shareable link</small>
+          </div>
+        </div>
+        <div class="showcase-content">
+          <h3 class="showcase-title">Publish to Link</h3>
+          <p class="showcase-desc">One-click publish. Anyone can play in browser. Shows up in community gallery.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Architecture Diagram -->
+  <section id="architecture">
+    <div class="section-header animate-on-scroll">
+      <h2 class="section-title">Architecture</h2>
+      <p class="section-subtitle">How Comet works under the hood</p>
+    </div>
+
+    <div class="demo-section animate-on-scroll">
+      <pre class="mermaid" style="background:transparent; padding:0;">
+graph TB
+    subgraph "Desktop App (Electron)"
+        UI[Renderer UI<br/>React + Vite]
+        Daemon[Daemon Server<br/>Fastify + TypeScript]
+    end
+
+    subgraph "AI Layer"
+        Pi[Pi Coding Agent<br/>@earendil-works/pi-coding-agent]
+        Models[40+ Model Providers<br/>OpenAI, Anthropic, Ollama, LM Studio...]
+        ExtAgents[External Agents<br/>Claude Code, Codex, OpenCode via MCP]
+    end
+
+    subgraph "Game Studio"
+        Plugins[Plugin System<br/>Godot, Unity, Unreal, Blender...]
+        Canvas[Asset Canvas<br/>Images, Video, 3D, Audio]
+        Multiplayer[Multiplayer Server<br/>Colyseus + WebRTC]
+    end
+
+    subgraph "Runtime"
+        Sandbox[QuickJS Sandbox<br/>Secure code execution]
+        LSP[Language Server<br/>TypeScript, Python, Lua]
+        Git[Git Integration]
+    end
+
+    UI <--> Daemon
+    Daemon --> Pi
+    Daemon --> Models
+    Daemon --> ExtAgents
+    Daemon --> Plugins
+    Daemon --> Canvas
+    Daemon --> Multiplayer
+    Daemon --> Sandbox
+    Daemon --> LSP
+    Daemon --> Git
+
+    style UI fill:#16161f,stroke:#2a2a3a,stroke-width:2px
+    style Daemon fill:#16161f,stroke:#00d4aa,stroke-width:2px
+    style Pi fill:#1a1a2e,stroke:#aa00ff,stroke-width:2px
+    style Plugins fill:#1a1a2e,stroke:#0099ff,stroke-width:2px
+</pre>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart">
+    <div class="section-header animate-on-scroll">
+      <h2 class="section-title">Quick Start</h2>
+      <p class="section-subtitle">Get running in under a minute</p>
+    </div>
+
+    <div class="quick-start animate-on-scroll">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h3>Install Bun & Node.js</h3>
+          <p>Comet requires Bun 1.4.2+ and Node.js 22.19+</p>
+          <div class="step-code">
+            <span class="comment"># Install Bun</span>
+            <span class="command">curl -fsSL https://bun.sh/install | bash</span>
+            <br><span class="comment"># Node.js 22+ from nodejs.org</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h3>Clone & Install</h3>
+          <p>Clone the repo and install dependencies</p>
+          <div class="step-code">
+            <span class="command">git clone https://github.com/AnkitYuva/Comett/span>
+            <br><span class="command">cd Comett/studio</span>
+            <br><span class="command">bun install --frozen-lockfile</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h3>Run Development</h3>
+          <p>Start the daemon and renderer with hot reload</p>
+          <div class="step-code">
+            <span class="command">bun run dev</span>
+            <br><span class="comment"># Opens http://localhost:43120</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h3>Or Run Desktop App</h3>
+          <p>Electron window with the same UI</p>
+          <div class="step-code">
+            <span class="command">bun run dev:desktop</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Stack -->
+  <section id="tech">
+    <div class="section-header animate-on-scroll">
+      <h2 class="section-title">Tech Stack</h2>
+      <p class="section-subtitle">Built with modern, performant technologies</p>
+    </div>
+
+    <div class="tech-stack animate-on-scroll">
+      <span class="tech-item">TypeScript</span>
+      <span class="tech-item">React 19</span>
+      <span class="tech-item">Bun</span>
+      <span class="tech-item">Fastify</span>
+      <span class="tech-item">Electron</span>
+      <span class="tech-item">Vite</span>
+      <span class="tech-item">Phaser 3</span>
+      <span class="tech-item">Three.js</span>
+      <span class="tech-item">Colyseus</span>
+      <span class="tech-item">QuickJS</span>
+      <span class="tech-item">Lexical</span>
+      <span class="tech-item">Tailwind CSS</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/AnkitYuva/Comett" target="_blank">GitHub</a>
+      <a href="https://github.com/AnkitYuva/Comett/issues" target="_blank">Issues</a>
+      <a href="https://github.com/AnkitYuva/Comett/discussions" target="_blank">Discussions</a>
+      <a href="https://discord.gg/TkrgvGQ2Zc" target="_blank">Discord</a>
+      <a href="LICENSE">License</a>
+    </div>
+    <p class="copyright">© 2025 AnkitYuva. Comet is open-source under Apache 2.0.</p>
+  </footer>
+
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+
+    function setTheme(dark) {
+      if (dark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+      }
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
+
+    // Load saved theme or prefer system
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      setTheme(!isDark);
+    });
+
+    // Particle Background
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationId;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+      particles = [];
+      const count = Math.min(50, Math.floor(window.innerWidth / 30));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 3 + 1,
+          speedX: (Math.random() - 0.5) * 0.5,
+          speedY: (Math.random() - 0.5) * 0.5,
+          opacity: Math.random() * 0.5 + 0.1,
+          hue: Math.random() * 60 + 150 // cyan to purple
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(p => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${p.hue}, 100%, 50%, ${p.opacity})`;
+        ctx.fill();
+      });
+
+      animationId = requestAnimationFrame(animateParticles);
+    }
+
+    // Respect reduced motion
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        createParticles();
+      });
+      resizeCanvas();
+      createParticles();
+      animateParticles();
+    }
+
+    // Scroll Animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Mermaid rendering (if available)
+    if (typeof mermaid !== 'undefined') {
+      mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    }
+  </script>
+
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """Output styles: how the agent writes its replies, without changing what it does.
 
 Built in: default (as it is), concise, explanatory, teaching. Your own: a Markdown file in styles/
-next to CodeMonkey, or in a project's .codemonkey/styles/ (which wins for that project):
+next to Comet, or in a project's .comet/styles/ (which wins for that project):
 
     ---
     name: reviewer-voice
@@ -49,7 +49,7 @@ def load(app_dir: str, project_dir: str = "", extra=()) -> Dict[str, Dict[str, s
     styles = {k: dict(v, origin="built in") for k, v in BUILT_IN.items()}
     folders = [(app_dir, "yours")] + list(extra)
     if project_dir:
-        folders.append((os.path.join(project_dir, ".codemonkey", "styles"), "project"))
+        folders.append((os.path.join(project_dir, ".comet", "styles"), "project"))
     for folder, origin in folders:
         try:
             names = sorted(os.listdir(folder))

@@ -1,4 +1,4 @@
-"""Using CodeMonkey from anywhere, through Tailscale (webui/anywhere.py): requests passed on from the
+"""Using Comet from anywhere, through Tailscale (webui/anywhere.py): requests passed on from the
 Tailscale address must pair like any other device, and the Home Screen pieces are there."""
 
 import http.client as raw_http

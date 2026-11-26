@@ -1,0 +1,36 @@
+{
+  "name": "webui",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "freellmapi:install": "node -e \"const { execSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const desktop = path.resolve(__dirname, '..'); const root = path.resolve(desktop, '..'); const serverDir = path.join(root, 'freellmapi'); fs.mkdirSync(serverDir, { recursive: true }); try { execSync(['git', 'clone', 'https://github.com/tashfeenahmed/freellmapi.git', '.'], { cwd: serverDir, stdio: 'inherit' }); } catch(e) { console.log('Repo may already exist'); } execSync(['npm', 'install'], { cwd: serverDir, stdio: 'inherit' }); console.log('freellmapi installed');\"",
+    "freellmapi:generate-config": "node -e \"const { execSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const desktop = path.resolve(__dirname, '..'); const root = path.resolve(desktop, '..'); const serverDir = path.join(root, 'freellmapi'); const configPath = path.join(serverDir, 'config.json'); const defaultConfig = JSON.parse(fs.readFileSync(path.join(serverDir, 'node_modules', 'freellmapi', 'package.json'), 'utf8')); // simplified config generation\nconst config = { port: 3000, providers: { openai: { enabled: true, apiKeyEnv: 'OPENAI_API_KEY', baseURL: 'https://api.openai.com/v1' }, anthropic: { enabled: true, apiKeyEnv: 'ANTHROPIC_API_KEY', baseURL: 'https://api.anthropic.com/v1' } } }; fs.writeFileSync(configPath, JSON.stringify(config, null, 2)); console.log('Config generated');\"",
+    "freellmapi:start": "node -e \"const { spawn } = require('child_process'); const path = require('path'); const desktop = path.resolve(__dirname, '..'); const root = path.resolve(desktop, '..'); const serverDir = path.join(root, 'freellmapi'); const child = spawn(process.platform === 'win32' ? 'node.exe' : 'node', ['server.js'], { cwd: serverDir, env: { ...process.env, NODE_ENV: 'production', PORT: '3000' }, detached: false }); child.stdout.on('data', (d) => process.stdout.write(d)); child.stderr.on('data', (d) => process.stderr.write(d)); child.on('close', (code) => { process.exit(code); }); console.log('freellmapi server started', { pid: child.pid });\"",
+    "freellmapi:stop": "node -e \"const { execSync } = require('child_process'); execSync('taskkill /F /IM node.exe', { stdio: 'ignore' }); console.log('freellmapi server stopped');\"",
+    "freellmapi:restart": "npm run freellmapi:stop && sleep 2 && npm run freellmapi:start",
+    "install:freellmapi": "node -e \"const { execSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const desktop = path.resolve(__dirname, '..'); const root = path.resolve(desktop, '..'); const serverDir = path.join(root, 'freellmapi'); fs.mkdirSync(serverDir, { recursive: true }); if (!fs.existsSync(path.join(serverDir, 'package.json'))) { execSync(['git', 'clone', 'https://github.com/tashfeenahmed/freellmapi.git', '.'], { cwd: serverDir, stdio: 'inherit' }); } execSync(['npm', 'install'], { cwd: serverDir, stdio: 'inherit' }); console.log('freellmapi installed/updated');\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.1",
+    "lucide-react": "^1.79.0",
+    "postcss": "^8.5.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.6.2",
+    "vite": "^5.2.0"
+  }
+}

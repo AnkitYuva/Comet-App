@@ -41,7 +41,443 @@ import urllib.request
 from typing import Any, Dict, List, Optional
 
 PORT = 8090            # the local model server (the app itself usually has 8080)
+OLLAMA_PORT = 11434
+LMSTUDIO_PORT = 1234
 HUB = "https://huggingface.co"
+
+# --------------------------------------------------------- local runners (Ollama, LM Studio, llama-server) ---
+
+class LocalModelRunner:
+    """Base class for local model runners (llama.cpp, Ollama, LM Studio, llama-server)."""
+
+    def __init__(self, app, name: str, default_port: int, default_url: str):
+        self.app = app
+        self.name = name
+        self.default_port = default_port
+        self.default_url = default_url
+        self._lock = threading.Lock()
+        self.process: Optional[subprocess.Popen] = None
+        self.running: Dict[str, Any] = {}
+
+    def is_running(self) -> bool:
+        """Check if the runner's server is responding."""
+        try:
+            with urllib.request.urlopen(f"{self.default_url}/health", timeout=1) as resp:
+                return resp.status == 200
+        except Exception:
+            return False
+
+    def get_models(self) -> List[Dict[str, Any]]:
+        """List models available from this runner."""
+        raise NotImplementedError
+
+    def start(self) -> Dict[str, Any]:
+        """Start the runner's server."""
+        raise NotImplementedError
+
+    def stop(self) -> Dict[str, Any]:
+        """Stop the runner's server."""
+        with self._lock:
+            if self.process and self.process.poll() is None:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                self.process = None
+            self.running = {}
+        return {"state": "stopped"}
+
+    def status(self) -> Dict[str, Any]:
+        """Get runner status."""
+        if self.process is None:
+            return {"state": "stopped"}
+        code = self.process.poll()
+        if code is not None:
+            return {"state": "exited", "exit": code}
+        return {"state": "running", "pid": self.process.pid, "url": self.default_url}
+
+
+class OllamaRunner(LocalModelRunner):
+    """Ollama local model runner (port 11434)."""
+
+    def __init__(self, app):
+        super().__init__(app, "ollama", OLLAMA_PORT, f"http://127.0.0.1:{OLLAMA_PORT}")
+        self.api_url = f"http://127.0.0.1:{OLLAMA_PORT}/api"
+
+    def get_models(self) -> List[Dict[str, Any]]:
+        """List models from Ollama /api/tags."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/tags", timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            models = []
+            for m in data.get("models", []):
+                models.append({
+                    "name": m.get("name", ""),
+                    "size": m.get("size", 0),
+                    "modified": m.get("modified_at", ""),
+                    "digest": m.get("digest", ""),
+                    "details": m.get("details", {}),
+                    "source": "ollama",
+                })
+            return models
+        except Exception:
+            return []
+
+    def pull_model(self, name: str) -> Dict[str, Any]:
+        """Pull a model from Ollama library."""
+        try:
+            req = urllib.request.Request(
+                f"{self.api_url}/pull",
+                data=json.dumps({"name": name, "stream": False}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return {"status": data.get("status", "unknown"), "digest": data.get("digest", "")}
+        except Exception as exc:
+            return {"status": "error", "error": str(exc)}
+
+    def delete_model(self, name: str) -> bool:
+        """Delete a model from Ollama."""
+        try:
+            req = urllib.request.Request(
+                f"{self.api_url}/delete",
+                data=json.dumps({"name": name}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="DELETE",
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.status == 200
+        except Exception:
+            return False
+
+    def health_check(self) -> Dict[str, Any]:
+        """Check if Ollama server is healthy."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/tags", timeout=3) as resp:
+                return {"healthy": True, "data": json.loads(resp.read().decode("utf-8"))}
+        except Exception as e:
+            return {"healthy": False, "error": str(e)}
+
+    def start(self) -> Dict[str, Any]:
+        """Start Ollama server."""
+        with self._lock:
+            if self.process and self.process.poll() is None:
+                return self.status()
+            # Check if already running
+            if self.is_running():
+                self.running = {"state": "running", "url": self.default_url, "models": self.get_models()}
+                return self.running
+            # Try to start ollama serve
+            try:
+                # On Windows, ollama.exe might be in PATH or AppData
+                binary = shutil.which("ollama") or shutil.which("ollama.exe")
+                if not binary:
+                    # Common Windows install locations
+                    for path in [
+                        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama", "ollama.exe"),
+                        os.path.join(os.environ.get("PROGRAMFILES", ""), "Ollama", "ollama.exe"),
+                    ]:
+                        if os.path.isfile(path):
+                            binary = path
+                            break
+                if not binary:
+                    raise FileNotFoundError("Ollama not found. Install from https://ollama.com")
+
+                flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+                self.process = subprocess.Popen(
+                    [binary, "serve"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    creationflags=flags,
+                )
+                # Wait for server to be ready
+                for _ in range(30):
+                    time.sleep(0.5)
+                    if self.is_running():
+                        break
+
+                self.running = {"state": "running", "url": self.default_url, "models": self.get_models()}
+                return self.running
+            except Exception as exc:
+                return {"state": "error", "error": str(exc)}
+
+    def stop(self) -> Dict[str, Any]:
+        """Stop Ollama server."""
+        with self._lock:
+            if self.process and self.process.poll() is None:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                self.process = None
+            self.running = {}
+        return {"state": "stopped"}
+
+    def get_model_info(self, model_name: str) -> Optional[Dict[str, Any]]:
+        """Get info for a specific Ollama model."""
+        try:
+            models = self.get_models()
+            for m in models:
+                if m.get("name") == model_name:
+                    return {
+                        "name": m.get("name", ""),
+                        "size": m.get("size", 0),
+                        "digest": m.get("digest", ""),
+                        "details": m.get("details", {}),
+                        "source": "ollama",
+                    }
+            return None
+        except Exception:
+            return None
+
+
+class LMStudioRunner(LocalModelRunner):
+    """LM Studio local model runner (port 1234)."""
+
+    def __init__(self, app):
+        super().__init__(app, "lmstudio", LMSTUDIO_PORT, f"http://127.0.0.1:{LMSTUDIO_PORT}")
+        self.api_url = f"http://127.0.0.1:{LMSTUDIO_PORT}/v1"
+
+    def get_models(self) -> List[Dict[str, Any]]:
+        """List models from LM Studio /v1/models."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/models", timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            models = []
+            for m in data.get("data", []):
+                models.append({
+                    "id": m.get("id", ""),
+                    "object": m.get("object", "model"),
+                    "created": m.get("created", 0),
+                    "owned_by": m.get("owned_by", "lmstudio"),
+                    "source": "lmstudio",
+                })
+            return models
+        except Exception:
+            return []
+
+    def get_loaded_model(self) -> Optional[str]:
+        """Get currently loaded model in LM Studio."""
+        try:
+            # LM Studio doesn't have a standard /v1/models endpoint that shows loaded state
+            # This would need LM Studio's specific API or checking the UI state
+            return None
+        except Exception:
+            return None
+
+    def health_check(self) -> Dict[str, Any]:
+        """Check if LM Studio server is healthy."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/models", timeout=3) as resp:
+                return {"healthy": True, "data": json.loads(resp.read().decode("utf-8"))}
+        except Exception as e:
+            return {"healthy": False, "error": str(e)}
+
+    def start(self) -> Dict[str, Any]:
+        """LM Studio runs as a GUI app with local server - check if running."""
+        with self._lock:
+            if self.is_running():
+                self.running = {"state": "running", "url": self.default_url, "models": self.get_models()}
+                return self.running
+            # LM Studio server starts with the GUI app
+            # We can't easily start it programmatically - user must start LM Studio and enable "Local Server"
+            return {"state": "not_started", "message": "Start LM Studio app and enable 'Local Server' in settings"}
+
+    def stop(self) -> Dict[str, Any]:
+        """LM Studio server stops with the GUI app."""
+        with self._lock:
+            if self.process and self.process.poll() is None:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                self.process = None
+            self.running = {}
+        return {"state": "stopped"}
+
+    def get_model_info(self, model_id: str) -> Optional[Dict[str, Any]]:
+        """Get info for a specific LM Studio model."""
+        try:
+            models = self.get_models()
+            for m in models:
+                if m.get("id") == model_id:
+                    return {
+                        "id": m.get("id", ""),
+                        "name": m.get("name", ""),
+                        "source": "lmstudio",
+                    }
+            return None
+        except Exception:
+            return None
+
+
+class LlamaServerRunner(LocalModelRunner):
+    """llama-server/cpp runner local model runner."""
+
+    def __init__(self, app):
+        super().__init__(app, "llama-server", PORT, f"http://127.0.0.1:{PORT}/v1")
+        self.api_url = f"http://127.0.0.1:{PORT}/v1"
+
+    def get_models(self) -> List[Dict[str, Any]]:
+        """List models loaded in llama-server."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/models", timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            models = []
+            for m in data.get("data", []):
+                models.append({
+                    "id": m.get("id", ""),
+                    "object": m.get("object", "model"),
+                    "created": m.get("created", 0),
+                    "owned_by": m.get("owned_by", "llama.cpp"),
+                    "source": "llama-server",
+                })
+            return models
+        except Exception:
+            return []
+
+    def health_check(self) -> Dict[str, Any]:
+        """Check if llama-server is healthy."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/health", timeout=3) as resp:
+                return {"healthy": True, "data": json.loads(resp.read().decode("utf-8"))}
+        except Exception as e:
+            return {"healthy": False, "error": str(e)}
+
+    def start(self) -> Dict[str, Any]:
+        """Start llama-server with a default model."""
+        with self._lock:
+            if self.process and self.process.poll() is None:
+                return self.status()
+            # Check if already running
+            if self.is_running():
+                self.running = {"state": "running", "url": self.default_url, "models": self.get_models()}
+                return self.running
+            # Try to start llama-server
+            try:
+                binary = shutil.which("llama-server") or shutil.which("llama-server.exe")
+                if not binary:
+                    # Common Windows install locations
+                    for path in [
+                        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "llama.cpp", "llama-server.exe"),
+                        os.path.join(os.environ.get("PROGRAMFILES", ""), "llama.cpp", "llama-server.exe"),
+                        shutil.which("llama-server"),
+                    ]:
+                        if os.path.isfile(path):
+                            binary = path
+                            break
+                if not binary:
+                    raise FileNotFoundError("llama-server not found. Install from https://github.com/ggerganov/llama.cpp")
+
+                flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+                self.process = subprocess.Popen(
+                    [binary],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    creationflags=flags,
+                )
+                # Wait for server to be ready
+                for _ in range(30):
+                    time.sleep(0.5)
+                    if self.is_running():
+                        break
+
+                self.running = {"state": "running", "url": self.default_url, "models": self.get_models()}
+                return self.running
+            except Exception as exc:
+                return {"state": "error", "error": str(exc)}
+
+    def stop(self) -> Dict[str, Any]:
+        """Stop llama-server."""
+        with self._lock:
+            if self.process and self.process.poll() is None:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                self.process = None
+            self.running = {}
+        return {"state": "stopped"}
+
+    def pull_model(self, name: str) -> Dict[str, Any]:
+        """Pull/download a model for llama-server."""
+        # For llama-server, pulling means finding/locating the model file
+        # The model files are typically GGUF format and should already be available
+        # or downloaded via the HuggingFace integration
+        return {"status": "info", "message": "llama-server uses local GGUF files; use Comet download or place GGUF file in models folder"}
+
+    def get_model_info(self, model_id: str) -> Optional[Dict[str, Any]]:
+        """Get info for a specific model loaded in llama-server."""
+        try:
+            with urllib.request.urlopen(f"{self.api_url}/models", timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for m in data.get("data", []):
+                if m.get("id") == model_id:
+                    return {
+                        "id": m.get("id", ""),
+                        "name": m.get("name", ""),
+                        "size": m.get("size", 0),
+                        "context": m.get("context", 32768),
+                        "source": "llama-server",
+                    }
+            return None
+        except Exception:
+            return None
+
+
+class LocalRunners:
+    """Manage all local model runners (llama.cpp, Ollama, LM Studio, llama-server)."""
+
+    def __init__(self, app):
+        self.app = app
+        self.ollama = OllamaRunner(app)
+        self.lmstudio = LMStudioRunner(app)
+        self.llama_server = LlamaServerRunner(app)
+
+    def get_all_runners(self) -> Dict[str, Any]:
+        """Get status of all runners."""
+        return {
+            "ollama": self.ollama.status(),
+            "lmstudio": self.lmstudio.status(),
+            "llama-server": self.llama_server.status(),
+        }
+
+    def get_all_models(self) -> Dict[str, List[Dict[str, Any]]]:
+        """Get models from all runners."""
+        return {
+            "ollama": self.ollama.get_models(),
+            "lmstudio": self.lmstudio.get_models(),
+            "llama-server": self.llama_server.get_models(),
+        }
+
+    def start_runner(self, runner: str) -> Dict[str, Any]:
+        """Start a specific runner."""
+        if runner == "ollama":
+            return self.ollama.start()
+        elif runner == "lmstudio":
+            return self.lmstudio.start()
+        elif runner == "llama-server":
+            return self.llama_server.start()
+        return {"state": "error", "error": f"Unknown runner: {runner}"}
+
+    def stop_runner(self, runner: str) -> Dict[str, Any]:
+        """Stop a specific runner."""
+        if runner == "ollama":
+            return self.ollama.stop()
+        elif runner == "lmstudio":
+            return self.lmstudio.stop()
+        elif runner == "llama-server":
+            return self.llama_server.stop()
+        return {"state": "error", "error": f"Unknown runner: {runner}"}
+
+
+# --------------------------------------------------------- Comet catalog ---
 
 CATALOG: List[Dict[str, Any]] = [
     {
@@ -55,9 +491,6 @@ CATALOG: List[Dict[str, Any]] = [
         "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20},
         "issues_as_of": "2026-10-12",
         "issues": ["Every answer opens with a thinking block, so a finished answer takes longer than the tokens-a-second figure suggests."],
-        "measured": "first run on this computer, 2026-10-12, while other work held 20 GB of memory and the processor: "
-                    "loaded in 52 seconds, 9.2 GB of graphics memory, about 5 tokens a second, and free memory fell to "
-                    "0.1 GB, so it was stopped. Not a fair speed figure: it needs about 13 GB of free memory",
         "match": ["qwen3.8-35b-a3b", "qwen3.6-35b-a3b"],
         "reported": "about 50 tokens a second on an RTX 3060 12 GB with 16 GB of memory (one user's post); "
                     "30 on an RTX 3070 8 GB for the base model (colibri's benchmark table)",
@@ -120,11 +553,6 @@ CATALOG: List[Dict[str, Any]] = [
             "It needs exactly one system message, at the start.",
         ],
         "advice": "The packing to prefer for agent work when it fits: about twice as fast at reading prompts on every card the publisher measured, for 1.3 GB more.",
-        "measured": "on this RTX 3060, 2026-10-12: loads in 10 seconds, 7.9 GB of graphics memory, under 1 GB of ordinary "
-                    "memory, writes 21.6 tokens a second and reads 302. The check: tool calls 6 of 6, code 6 of 6, "
-                    "candour 2 of 2. The agent trial: all 5 tasks done with the checks on and all 5 with them off, "
-                    "no reply that claimed work that was not done, 23 tokens a second inside a turn; the round with "
-                    "the checks took 533 seconds against 273 (one run each, so that difference is not yet a finding)",
         "match": [],
         "reported": "the same weights in a packing that is larger and cheaper to unpack (the publisher's description)",
     },
@@ -151,10 +579,86 @@ def entry(model_id: str) -> Optional[Dict[str, Any]]:
     return next((m for m in CATALOG if m["id"] == model_id), None)
 
 
+def profile_for(model_id: str) -> Dict[str, Any]:
+    """Find a model profile by ID or match pattern from CATALOG or SERVED_PROFILES.
+
+    Returns the full profile dict if found, otherwise empty dict.
+    """
+    # Check CATALOG first
+    for m in CATALOG:
+        if m["id"] == model_id:
+            return m
+        if model_id in m.get("match", []):
+            return m
+
+    # Check SERVED_PROFILES
+    for p in SERVED_PROFILES:
+        if p["id"] == model_id:
+            return p
+        if model_id in p.get("match", []):
+            return p
+
+    return {}
+
+
+def reasoning_params(profile: Dict[str, Any], level: str) -> Dict[str, Any]:
+    """Get reasoning parameters for a model profile at a given effort level.
+
+    Args:
+        profile: Model profile dict with 'thinking', 'efforts', 'budget_field', 'budgets', 'auto_as'
+        level: Effort level ("off", "low", "medium", "high", "max", "auto")
+
+    Returns:
+        Dict with reasoning parameters (reasoning_effort, thinking_budget_tokens, reasoning_budget_tokens, etc.)
+    """
+    if not profile or not profile.get("thinking"):
+        return {}
+
+    efforts = profile.get("efforts", {})
+    budget_field = profile.get("budget_field")
+    budgets = profile.get("budgets", {})
+    auto_as = profile.get("auto_as", "medium")
+
+    # Normalize level
+    if level == "auto":
+        level = auto_as
+
+    # Get the effort word for this level
+    effort_word = efforts.get(level)
+    if effort_word is None:
+        # Try 'auto' as fallback
+        effort_word = efforts.get(auto_as, "medium")
+
+    result: Dict[str, Any] = {}
+
+    # Handle budget field (thinking_budget_tokens or reasoning_budget_tokens)
+    if budget_field:
+        if level == "off":
+            # Off means no budget constraint
+            result[budget_field] = None
+        else:
+            result[budget_field] = budgets.get(level, budgets.get("medium", 4096))
+
+    # Handle reasoning_effort
+    # For models that write effort into prompt (like Strata), use effort_word
+    # For models that don't, may need different handling
+    if level == "off":
+        # If model has no word for "off", it thinks as little as it can
+        off_word = efforts.get("off")
+        if off_word:
+            result["reasoning_effort"] = off_word
+        else:
+            result["reasoning_effort"] = efforts.get("low", "low")
+    else:
+        result["reasoning_effort"] = effort_word
+
+    return result
+
+
 #: Models served by something else (not downloaded here) whose own words for effort are known.
 #: Strata's Qwen3.8-Flash-Next thinks at its highest by default; it takes none, low, medium, high.
 #: Its template writes "Reasoning effort is set to low/xhigh" at the very start of the prompt, so moving
-#: between those levels makes the server read the whole conversation again. Medium and none write
+#: between those levels makes the server read the conversation again. Medium and none write
 #: nothing there, so every level is medium (or none) with a thinking budget instead: the same start
 #: every time, and the budget (reasoning_budget_tokens, which Strata closes the thinking at) sets the length.
 SERVED_PROFILES = [
@@ -164,77 +668,115 @@ SERVED_PROFILES = [
      "auto_as": "medium"},   # nothing sent would be the server's default level, with its own start
 ]
 
-
-def profile_for(model_name: str) -> Dict[str, Any]:
-    """What is known about how to drive a model, found by its name. {} when nothing is known."""
-    low = str(model_name or "").lower().replace("_", "-")
-    for m in SERVED_PROFILES:
-        if any(n in low for n in m["match"]):
-            return {"sampling": {}, "thinking": True, "context": m["context"], "id": m["id"], "efforts": m["efforts"],
-                    "budget_field": m.get("budget_field", ""), "calm": m["calm"], "budgets": m.get("budgets") or {},
-                    "auto_as": m.get("auto_as", "")}
-    for m in CATALOG:
-        names = list(m.get("match") or []) + [m["id"]] + ([m["file"].lower().replace("_", "-").rsplit(".", 1)[0]] if m.get("file") else [])
-        if any(n and n in low for n in names):
-            return {"sampling": dict(m.get("sampling") or {}), "thinking": bool(m.get("thinking")),
-                    "context": m.get("context"), "id": m["id"], "efforts": m.get("efforts"),
-                    "budget_field": m.get("budget_field", ""), "calm": m.get("calm", "medium"),
-                    "budgets": m.get("budgets") or {}}
-    return {}
+# --------------------------------------------------------- unified catalog ---
 
 
-#: How long a model may think, for each effort setting, where a budget can be sent.
-THINKING_BUDGETS = {"low": 512, "medium": 2048, "high": 8192}
-_GENERIC_EFFORTS = {"low": "low", "medium": "medium", "high": "high"}
+def unify_catalog(hw: Dict[str, Any], freellmapi_models: List[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """Unify Comet CATALOG, local runner models, and freellmapi models into a single catalog.
 
-
-def reasoning_params(profile: Dict[str, Any], effort: str) -> Dict[str, Any]:
-    """Request fields that set how much a reasoning model thinks, for the session's effort setting.
-
-    "auto" sends nothing: the model's own default applies. Each model takes its own words for
-    effort (one accepts low, medium and xhigh and answers "high" with an error), so the words
-    come from what is known about the model.
+    Returns enriched model entries with fit analysis and source information.
     """
-    if effort == "auto" and profile.get("auto_as"):
-        effort = profile["auto_as"]
-    if not profile.get("thinking") or effort not in ("off", "low", "medium", "high"):
-        return {}
-    words = profile.get("efforts") or _GENERIC_EFFORTS
-    out: Dict[str, Any] = {}
-    if effort == "off" and not words.get("off"):
-        effort = "low"   # a model with no word for none thinks as little as it can instead
-    if effort == "off":
-        # no thinking at all, for a model known to take a word for it; the budget field is
-        # cleared (None is not sent) so an earlier budget does not travel with it
-        out["reasoning_effort"] = words["off"]
-        if profile.get("budget_field"):
-            out[profile["budget_field"]] = None
-        return out
-    if words.get(effort):
-        out["reasoning_effort"] = words[effort]
-    if profile.get("budget_field") and effort in THINKING_BUDGETS:
-        out[profile["budget_field"]] = (profile.get("budgets") or {}).get(effort, THINKING_BUDGETS[effort])
-    return out
-
-
-# ---------------------------------------------------------------- machine ---
-
-
-def hardware(models_dir: str) -> Dict[str, Any]:
     from . import machine
 
-    snap = machine.snapshot()
-    gpu = snap.get("gpu") or {}
-    try:
-        os.makedirs(models_dir, exist_ok=True)
-        disk_free = round(shutil.disk_usage(models_dir).free / 1024 ** 3, 1)
-    except OSError:
-        disk_free = None
-    return {
-        "gpu": gpu.get("name") or "", "vram_gb": gpu.get("total_gb"), "vram_used_gb": gpu.get("used_gb"),
-        "ram_gb": (snap.get("memory") or {}).get("total_gb"), "ram_free_gb": (snap.get("memory") or {}).get("free_gb"),
-        "cores": (snap.get("cpu") or {}).get("cores"), "disk_free_gb": disk_free,
-    }
+    # Start with Comet's internal catalog
+    unified = []
+
+    for m in CATALOG:
+        # Get fit analysis
+        placement = fit(m, hw)
+
+        # Find file location
+        files = find_files(m["dir"] if hasattr(m, 'dir') else "")
+        # Actually we need the models dir from the app context
+        # For now, use the general find_files
+        all_files = find_files(os.path.join(os.getcwd(), "models"))
+
+        path = located(m, all_files)
+
+        # Get source info
+        source = m.get("source", "comet")
+
+        # Add runner/model info from local runners
+        runner_info = {}
+        try:
+            from .models import LocalRunners
+            # We'll add this later when we have app context
+            runner_info = {"runner": m.get("runner", "stock")}
+        except Exception:
+            pass
+
+        unified.append({
+            "id": m["id"],
+            "name": m["name"],
+            "quant": m.get("quant", ""),
+            "kind": m.get("kind", "dense"),
+            "params_b": m.get("params_b", 0),
+            "active_b": m.get("active_b", 0),
+            "layers": m.get("layers", 0),
+            "file": m.get("file", ""),
+            "size_gb": m.get("size_gb", 0),
+            "bytes": m.get("bytes", 0),
+            "sha256": m.get("sha256", ""),
+            "repo": m.get("repo", ""),
+            "license": m.get("license", ""),
+            "runner": m.get("runner", "stock"),
+            "runner_note": m.get("runner_note", ""),
+            "context": m.get("context", 32768),
+            "thinking": m.get("thinking", False),
+            "sampling": m.get("sampling", {}),
+            "match": m.get("match", []),
+            "issues": list(m.get("issues") or []),
+            "issues_as_of": m.get("issues_as_of", ""),
+            "advice": m.get("advice", ""),
+            "verdict": placement.get("verdict", "unknown"),
+            "how": placement.get("how", ""),
+            "why": placement.get("why", []),
+            "flags": placement.get("flags", []),
+            "context_adj": placement.get("context", 32768),
+            "installed": bool(path),
+            "path": path,
+            "source": source,
+            "unified": True,
+        })
+
+    # Add freellmapi models
+    if freellmapi_models:
+        for m in freellmapi_models:
+            unified.append({
+                "id": m.get("id", ""),
+                "name": m.get("name", m.get("model", "")),
+                "kind": "dense",
+                "params_b": 0,
+                "active_b": 0,
+                "layers": 0,
+                "file": "",
+                "size_gb": 0,
+                "bytes": 0,
+                "sha256": "",
+                "repo": m.get("provider", ""),
+                "license": "",
+                "runner": "freellmapi",
+                "runner_note": "External provider model",
+                "context": m.get("context", 32768),
+                "thinking": False,
+                "sampling": {},
+                "match": [],
+                "issues": [],
+                "issues_as_of": "",
+                "advice": "",
+                "verdict": "unknown",
+                "how": "External API model",
+                "why": ["Available through freellmapi proxy"],
+                "flags": [],
+                "context_adj": m.get("context", 32768),
+                "installed": False,
+                "path": "",
+                "source": m.get("provider", "freellmapi"),
+                "unified": True,
+                "freellmapi_info": m,
+            })
+
+    return unified
 
 
 def fit(model: Dict[str, Any], hw: Dict[str, Any]) -> Dict[str, Any]:
@@ -337,10 +879,10 @@ _INI_KEYS = {"-ngl": "n-gpu-layers", "--n-cpu-moe": "n-cpu-moe", "-c": "c", "--t
 def presets(rows: List[Dict[str, Any]], sleep_minutes: float = 0) -> str:
     """A llama-server presets file for several models: one section each, with its own placement.
 
-    *rows* are {"model": catalog entry, "path": file, "placement": fit()}. With this file the
-    server runs as a router: it keeps one model loaded and swaps to another when a request names it.
+    With this file the server runs as a router: it keeps one model loaded and swaps to another
+    when a request names it.
     """
-    lines = ["version = 1", "", "; written by CodeMonkey: settings shared by every model", "[*]",
+    lines = ["version = 1", "", "; written by Comet: settings shared by every model", "[*]",
              "flash-attn = on", "jinja = true", "parallel = 1",
              "cache-reuse = 256", "load-mode = none", "cache-ram = 1024"]
     if sleep_minutes and sleep_minutes > 0:
@@ -418,7 +960,7 @@ def find_runner(setting: str = "", workspace: str = "", kind: str = "stock") -> 
 
     Two kinds are kept apart, because each can only run its own models: the ordinary llama.cpp
     ("stock", folders named llama-*) and PrismML's build ("fork", folders named prism-*), which
-    the Bonsai files need. Looked for in CodeMonkey's own runners folder (newest first); for the
+    the Bonsai files need. Looked for in Comet's own runners folder (newest first); for the
     ordinary kind also where you said it is and on the PATH.
     """
     prefix = "prism-" if kind == "fork" else "llama-"
@@ -436,6 +978,29 @@ def find_runner(setting: str = "", workspace: str = "", kind: str = "stock") -> 
     return ""
 
 
+# ---------------------------------------------------------------- machine ---
+
+
+def hardware(models_dir: str) -> Dict[str, Any]:
+    from . import machine
+
+    snap = machine.snapshot()
+    gpu = snap.get("gpu") or {}
+    try:
+        os.makedirs(models_dir, exist_ok=True)
+        disk_free = round(shutil.disk_usage(models_dir).free / 1024 ** 3, 1)
+    except OSError:
+        disk_free = None
+    return {
+        "gpu": gpu.get("name") or "", "vram_gb": gpu.get("total_gb"), "vram_used_gb": gpu.get("used_gb"),
+        "ram_gb": (snap.get("memory") or {}).get("total_gb"), "ram_free_gb": (snap.get("memory") or {}).get("free_gb"),
+        "cores": (snap.get("cpu") or {}).get("cores"), "disk_free_gb": disk_free,
+    }
+
+
+# ---------------------------------------------------------------- Models ---
+
+
 class Models:
     """One per app: the catalog against this machine, downloads, and the model server."""
 
@@ -449,6 +1014,7 @@ class Models:
         self.running: Dict[str, Any] = {}
         self.router = False   # the server was started for several models and swaps between them
         self.hub = HUB
+        self.runners = LocalRunners(self)
         import atexit
 
         # A model server holds many gigabytes of memory and VRAM. Started from here, it must not
@@ -487,7 +1053,7 @@ class Models:
             placement = fit(m, hw)
             part = os.path.join(self.dir, m["file"] + ".part") if m["file"] else ""
             row = {k: m.get(k) for k in ("id", "name", "quant", "kind", "params_b", "active_b", "size_gb", "repo",
-                                         "license", "runner", "runner_note", "reported", "measured", "thinking", "file")}
+                                             "license", "runner", "runner_note", "reported", "measured", "thinking", "file")}
             row.update(
                 verdict=placement["verdict"], how=placement["how"], why=placement["why"],
                 installed=bool(path), path=path,
@@ -503,8 +1069,117 @@ class Models:
                 results=self.app.store.bench_results(m["id"]) if hasattr(self.app.store, "bench_results") else [],
             )
             rows.append(row)
-        return {"hardware": hw, "models": rows, "runner": runner, "runner_found": bool(runner),
-                "download": dict(self.download), "running": self.status(), "port": PORT, "folder": self.dir}
+
+        # Add Ollama and LM Studio models from runners
+        ollama_models = self.runners.ollama.get_models()
+        lmstudio_models = self.runners.lmstudio.get_models()
+        llama_server_models = self.runners.llama_server.get_models()
+
+        return {
+            "hardware": hw,
+            "models": rows,
+            "runner": runner,
+            "runner_found": bool(runner),
+            "download": dict(self.download),
+            "running": self.status(),
+            "port": PORT,
+            "folder": self.dir,
+            "runners": {
+                "llama.cpp": self.runners.ollama.status(),  # alias
+                "ollama": self.runners.ollama.status(),
+                "lmstudio": self.runners.lmstudio.status(),
+                "llama-server": self.runners.llama_server.status(),
+            },
+            "ollama_models": ollama_models,
+            "lmstudio_models": lmstudio_models,
+            "llama_server_models": llama_server_models,
+        }
+
+    # ------------------------------------------------------- Ollama / LM Studio / llama-server ---
+
+    def ollama_status(self) -> Dict[str, Any]:
+        """Get Ollama server status and models."""
+        return {
+            "running": self.runners.ollama.is_running(),
+            "url": self.runners.ollama.default_url,
+            "models": self.runners.ollama.get_models(),
+        }
+
+    def ollama_start(self) -> Dict[str, Any]:
+        """Start Ollama server."""
+        return self.runners.ollama.start()
+
+    def ollama_stop(self) -> Dict[str, Any]:
+        """Stop Ollama server."""
+        return self.runners.ollama.stop()
+
+    def ollama_pull(self, name: str) -> Dict[str, Any]:
+        """Pull a model from Ollama library."""
+        return self.runners.ollama.pull_model(name)
+
+    def ollama_delete(self, name: str) -> bool:
+        """Delete a model from Ollama."""
+        return self.runners.ollama.delete_model(name)
+
+    def ollama_health_check(self) -> Dict[str, Any]:
+        """Check Ollama server health."""
+        return self.runners.ollama.health_check()
+
+    def lmstudio_status(self) -> Dict[str, Any]:
+        """Get LM Studio server status and models."""
+        return {
+            "running": self.runners.lmstudio.is_running(),
+            "url": self.runners.lmstudio.default_url,
+            "models": self.runners.lmstudio.get_models(),
+        }
+
+    def lmstudio_start(self) -> Dict[str, Any]:
+        """Check LM Studio server (starts with LM Studio GUI)."""
+        return self.runners.lmstudio.start()
+
+    def lmstudio_stop(self) -> Dict[str, Any]:
+        """LM Studio server stops with the GUI app."""
+        return self.runners.lmstudio.stop()
+
+    def lmstudio_health_check(self) -> Dict[str, Any]:
+        """Check LM Studio server health."""
+        return self.runners.lmstudio.health_check()
+
+    def llama_server_status(self) -> Dict[str, Any]:
+        """Get llama-server status and models."""
+        return {
+            "running": self.runners.llama_server.is_running(),
+            "url": self.runners.llama_server.default_url,
+            "models": self.runners.llama_server.get_models(),
+        }
+
+    def llama_server_start(self) -> Dict[str, Any]:
+        """Start llama-server."""
+        return self.runners.llama_server.start()
+
+    def llama_server_stop(self) -> Dict[str, Any]:
+        """Stop llama-server."""
+        return self.runners.llama_server.stop()
+
+    def llama_server_health_check(self) -> Dict[str, Any]:
+        """Check llama-server health."""
+        return self.runners.llama_server.health_check()
+
+    def llama_server_pull(self, name: str) -> Dict[str, Any]:
+        """Pull/download a model for llama-server."""
+        return self.runners.llama_server.pull_model(name)
+
+    def llama_server_get_model_info(self, model_id: str) -> Optional[Dict[str, Any]]:
+        """Get info for a specific llama-server model."""
+        return self.runners.llama_server.get_model_info(model_id)
+
+    def all_runners_status(self) -> Dict[str, Any]:
+        """Get status of all local runners."""
+        return self.runners.get_all_runners()
+
+    def all_models(self) -> Dict[str, Any]:
+        """Get all models from all runners."""
+        return self.runners.get_all_models()
 
     # -------------------------------------------------------------- download ---
 
@@ -540,7 +1215,7 @@ class Models:
             have = os.path.getsize(part) if os.path.isfile(part) else 0
             if have < m["bytes"]:
                 url = f"{self.hub}/{m['repo']}/resolve/main/{m['file']}"
-                req = urllib.request.Request(url, headers={"Range": f"bytes={have}-", "User-Agent": "CodeMonkey"})
+                req = urllib.request.Request(url, headers={"Range": f"bytes={have}-", "User-Agent": "Comet"})
                 with urllib.request.urlopen(req, timeout=60) as resp:
                     if have and resp.status != 206:   # the server sent the whole file again: start over
                         have = 0

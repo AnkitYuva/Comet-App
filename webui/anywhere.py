@@ -1,4 +1,4 @@
-"""Using CodeMonkey from anywhere: a private https address through Tailscale.
+"""Using Comet from anywhere: a private https address through Tailscale.
 
 Tailscale joins this computer and the phone into a private network of their own (a "tailnet").
 `tailscale serve` then gives this computer an https address only those devices can open, such as

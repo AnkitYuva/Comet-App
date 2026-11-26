@@ -2,7 +2,7 @@
 
     python design/demo_model.py [port]          (default 8799)
 
-It speaks just enough of the OpenAI chat-completions API for CodeMonkey: every user message gets
+It speaks just enough of the OpenAI chat-completions API for Comet: every user message gets
 the same short piece of work (search, read, edit, run the tests, answer). It reasons about nothing.
 Point a provider at http://127.0.0.1:8799/v1 to use it; see design/README for the demo folder.
 """
