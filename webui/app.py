@@ -2442,6 +2442,18 @@ class WebSession:
         finally:
             self._clear_effort(base_iters)
             self._turn_effort = ""   # helpers and background work after the turn use the menu's level
+        if not str(reply or "").strip() and not failed and not self.loop.cancel_requested:
+            failed = True
+            reply = "[The model returned no answer. Try again or choose another model in Settings.]"
+            self.bus.emit(
+                "error",
+                {
+                    "message": reply,
+                    "kind": "model",
+                    "provider": self.settings["provider"],
+                    "model": self.settings.get("model", ""),
+                },
+            )
         elapsed_ms = int((time.monotonic() - started) * 1000)
         out_chars = len(reply or "")
         in_tokens, out_tokens = in_chars // 4, out_chars // 4

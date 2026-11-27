@@ -382,7 +382,18 @@ class OpenAICompatClient(ModelClient):
         if not said and self._reasoned > 0 and not stopped:
             # It thought and never answered: the reasoning used up the answer. Ask again with less.
             calmer = dict(params)
-            calmer["reasoning_effort"] = "none" if params.get("reasoning_effort") == self.calm_effort else self.calm_effort
+            current_effort = str(params.get("reasoning_effort") or "").lower()
+            calm_effort = str(self.calm_effort or "medium").lower()
+            levels = {"none": 0, "off": 0, "low": 1, "medium": 2, "high": 3, "xhigh": 4, "max": 5}
+            fallback_effort = self.off_effort or (
+                self.calm_effort
+                if levels.get(current_effort, 0) > levels.get(calm_effort, 2)
+                else "none"
+            )
+            calmer["reasoning_effort"] = fallback_effort
+            if str(fallback_effort).lower() in ("none", "off"):
+                for field in BUDGET_FIELDS:
+                    calmer.pop(field, None)
             try:
                 second = self._send(messages, tools, calmer)
                 again = second["choices"][0]["message"]

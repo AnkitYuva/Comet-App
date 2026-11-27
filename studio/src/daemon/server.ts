@@ -76,6 +76,10 @@ try {
   } catch (error) {
     console.warn("Could not initialize the Comet Pi environment; continuing without managed MCP configuration.", error);
   }
+  const preinstalledPluginsDirectory = process.env.COMET_PREINSTALLED_PLUGINS_DIR
+    ?? (development ? "" : path.join(repositoryRoot, ".runtime", "preinstalled-plugins"));
+  if (development && !preinstalledPluginsDirectory)
+    console.info("Preinstalled plugins are disabled in development; bundled integrations will be unavailable.");
   app = createApp({
     dataDirectory,
     minimaxSettingsMigrated,
@@ -87,8 +91,7 @@ try {
     ...(process.env.COMET_SAFE_MODE === "1" ? { pluginSafeMode: true } : {}),
     pluginIndexUrl: process.env.COMET_PLUGIN_INDEX_URL ?? PLUGIN_INDEX_URL,
     ...(process.env.COMET_PLUGIN_UI_PORT ? { pluginUiPort: Number(process.env.COMET_PLUGIN_UI_PORT) } : {}),
-    preinstalledPluginsDirectory: process.env.COMET_PREINSTALLED_PLUGINS_DIR
-      ?? path.join(repositoryRoot, ".runtime", "preinstalled-plugins"),
+    preinstalledPluginsDirectory,
     examplesDirectory: process.env.COMET_EXAMPLES_DIR ?? path.join(repositoryRoot, ".runtime", "examples"),
     accessToken,
     allowedOrigins: (process.env.COMET_ALLOWED_ORIGINS ?? "")

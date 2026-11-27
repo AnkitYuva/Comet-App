@@ -2768,7 +2768,8 @@ def test_talking_to_a_local_reasoning_model_the_way_its_server_needs():
         assert (u["cache_n"], u["prompt_n"], u["predicted_n"], u["last_context"]) == (900, 100, 40, 1040), u
         assert u["reasoning"] == len("let me think") + len("more")
 
-        # it thinks and never answers: asked once more with less thinking
+        # it thinks and never answers: a high-effort request falls back to medium
+        client.params = {"temperature": 1.0, "reasoning_effort": "high"}
         plan += [("ok", [delta(reasoning_content="thinking " * 50)]), ("ok", [delta(content="Short answer.")])]
         reply = client.chat([{"role": "user", "content": "q"}], [])
         assert reply["choices"][0]["message"]["content"] == "Short answer." and seen[-1]["reasoning_effort"] == "medium"
@@ -2852,6 +2853,33 @@ def test_talking_to_a_local_reasoning_model_the_way_its_server_needs():
         finally:
             server.shutdown()
     print("PASS test_talking_to_a_local_reasoning_model_the_way_its_server_needs")
+
+
+def test_reasoning_only_retries_with_less_or_no_effort():
+    from agent import OpenAICompatClient
+
+    cases = [
+        ({"reasoning_effort": "high", "thinking_budget_tokens": 8192}, "medium", True),
+        ({"reasoning_effort": "low", "thinking_budget_tokens": 1024}, "none", False),
+        ({"temperature": 0.2}, "none", False),
+    ]
+    for params, expected_effort, keep_budget in cases:
+        client = OpenAICompatClient("http://unused", "", "model")
+        client.params = dict(params)
+        requests = []
+
+        def send(messages, tools, request_params):
+            requests.append(dict(request_params))
+            client._reasoned = 10 if len(requests) == 1 else 0
+            content = "" if len(requests) == 1 else "Answer"
+            return {"choices": [{"message": {"content": content, "tool_calls": None}}]}
+
+        client._send = send
+        answer = client.chat([{"role": "user", "content": "q"}], [])
+        assert answer["choices"][0]["message"]["content"] == "Answer"
+        assert len(requests) == 2 and requests[-1]["reasoning_effort"] == expected_effort
+        assert ("thinking_budget_tokens" in requests[-1]) is keep_budget
+    print("PASS test_reasoning_only_retries_with_less_or_no_effort")
 
 
 def test_several_models_switching_roles_and_taking_over(monkeypatch=None):
@@ -3404,6 +3432,8 @@ def main():
         test_context_offload_moves_output_out_in_stages,
         test_a_model_that_does_not_answer_is_retried_then_replaced,
         test_talking_to_a_local_reasoning_model_the_way_its_server_needs,
+        test_reasoning_only_retries_with_less_or_no_effort,
+        test_empty_model_reply_is_reported,
         test_local_models_what_fits_download_and_run,
         test_several_models_switching_roles_and_taking_over,
         test_the_check_measures_a_model_on_this_computer,
@@ -4041,6 +4071,29 @@ def test_thinking_is_shown_and_kept_apart_from_the_answer():
             assert all("Keep it short" not in str(m.get("content")) for m in session.history), \
                 "thinking is shown, never sent back to the model"
         finally:
+            server.shutdown()
+
+
+def test_empty_model_reply_is_reported():
+    with tempfile.TemporaryDirectory() as tmp:
+        app, server, base = start_server(tmp)
+        sid, fake = make_session_with_fake(base, tmp, [])
+        fake.chat = lambda messages, tools: text_msg("")
+        reader = SSEReader(f"{base}/api/sessions/{sid}/events")
+        reader.start()
+        try:
+            reader.wait_for("state")
+            http("POST", f"{base}/api/sessions/{sid}/message", {"text": "say hi"})
+            reader.wait_for("turn_end")
+            errors = [data for event, data in reader.events if event == "error"]
+            final = [data for event, data in reader.events if event == "token" and data.get("final")]
+            assert errors and "returned no answer" in errors[-1]["message"], errors
+            assert final and final[-1]["text"] == errors[-1]["message"], final
+            history = app.get_session(sid).transcript
+            assistant = [item for item in history if item.get("kind") == "assistant"]
+            assert assistant[-1]["text"] == errors[-1]["message"], assistant[-1]
+        finally:
+            reader.stop()
             server.shutdown()
 
 

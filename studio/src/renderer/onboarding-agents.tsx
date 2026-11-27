@@ -17,7 +17,7 @@ import { PROVIDER_ICONS } from "./provider-icons.js";
 import { useExternalLink } from "./external-link.js";
 import { t } from "./i18n.js";
 import { useReadyRuntimeGeneration } from "./runtime-connection.js";
-import brandMark from "../shared/assets/comet-mark-v2.svg";
+import brandMark from "../shared/assets/ohmygame-mark-v2.svg";
 
 /**
  * The agents as a list of cards: Comet first, then the coding agents found on
